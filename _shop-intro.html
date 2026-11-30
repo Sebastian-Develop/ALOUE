@@ -1,5 +1,5 @@
   <canvas id="shop-intro" aria-hidden="true" data-lg-ignore hidden
-    style="position:fixed;inset:0;z-index:20;width:100%;height:100%;touch-action:none"></canvas>
+    style="position:absolute;inset:0 auto auto 0;z-index:20;width:100%;touch-action:none"></canvas>
   <script>
     (() => {
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,29 +31,43 @@
       const letter = { x: 321.25, y: 95.5, rx: 43.4, ry: 53.6 };
       const limit = value => Math.max(0, Math.min(1, value));
       const duration = 2000;
+      const viewport = window.visualViewport;
+      const mobile = matchMedia('(max-width: 780px), (pointer: coarse)');
       const startedAt = performance.now();
-      const deadline = setTimeout(finish, duration);
+      const deadline = setTimeout(() => finish(true), duration);
+      const skip = () => finish();
       let frame;
-      let width, height, logoScale, finalZoom;
+      let landing;
+      let width, height, centerY, logoScale, finalZoom;
       let stillFrame = false;
 
-      function finish() {
+      function finish(complete = false) {
         cancelAnimationFrame(frame);
         clearTimeout(deadline);
         listeners.abort();
         canvas.remove();
+        if (!complete) landing?.cancel();
+      }
+
+      function alignToViewport() {
+        canvas.style.top = `${Math.max(0, viewport?.pageTop ?? window.scrollY)}px`;
       }
 
       function resize() {
         width = canvas.clientWidth;
-        height = canvas.clientHeight;
-        if (!width || !height) return finish();
+        const visibleHeight = viewport?.height ?? window.innerHeight;
+        if (!width || !visibleHeight) return finish();
+        // In the document layer, the canvas can paint behind Safari's floating controls.
+        height = Math.ceil(visibleHeight + (mobile.matches ? 160 : 0));
+        centerY = visibleHeight / 2;
+        canvas.style.height = `${height}px`;
+        alignToViewport();
         const density = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2400000 / (width * height)));
         canvas.width = Math.ceil(width * density);
         canvas.height = Math.ceil(height * density);
         context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-        logoScale = Math.min(width * .68, height * 1.65, 392) / 640;
-        finalZoom = 1.05 * Math.hypot(width / (2 * letter.rx), height / (2 * letter.ry)) / logoScale;
+        logoScale = Math.min(width * .68, visibleHeight * 1.65, 392) / 640;
+        finalZoom = 1.05 * Math.hypot(width / (2 * letter.rx), (height - centerY) / letter.ry) / logoScale;
         stillFrame = false;
       }
 
@@ -64,7 +78,7 @@
         const scale = logoScale * (.96 + .04 * fade) * zoom;
         const opening = limit((elapsed - 1090) / 175);
         const x = width / 2;
-        const y = height / 2;
+        const y = centerY;
 
         context.clearRect(0, 0, width, height);
         context.fillStyle = paper;
@@ -84,19 +98,30 @@
       function animate(now) {
         const elapsed = now - startedAt;
         const ready = logo.complete && logo.naturalWidth > 0;
-        if (elapsed >= duration || (!ready && elapsed > 550)) return finish();
+        if (elapsed >= duration) return finish(true);
+        if (!ready && elapsed > 550) return finish();
+        if (!landing && elapsed < 1090) {
+          landing = document.getElementById('hauptinhalt')?.animate?.([
+            { transform: 'translateY(8px)' },
+            { transform: 'translateY(-1px)', offset: .76 },
+            { transform: 'translateY(0)' },
+          ], { delay: 1900 - elapsed, duration: 420, easing: 'ease-out', fill: 'backwards' });
+        }
         if (!stillFrame || elapsed >= 760) paint(elapsed, ready);
         stillFrame = ready && elapsed >= 340 && elapsed < 760;
         frame = requestAnimationFrame(animate);
       }
 
-      canvas.addEventListener('click', finish, options);
-      window.addEventListener('keydown', finish, options);
-      window.addEventListener('pagehide', finish, options);
+      canvas.addEventListener('click', skip, options);
+      window.addEventListener('keydown', skip, options);
+      window.addEventListener('pagehide', skip, options);
       window.addEventListener('resize', resize, options);
+      window.addEventListener('scroll', alignToViewport, { ...options, passive: true });
+      viewport?.addEventListener('resize', resize, options);
+      viewport?.addEventListener('scroll', alignToViewport, { ...options, passive: true });
       document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); }, options);
-      motion.addEventListener('change', finish, options);
-      logo.addEventListener('error', finish, options);
+      motion.addEventListener('change', skip, options);
+      logo.addEventListener('error', skip, options);
       logo.src = {{ '/wordmark.png' | relative_url | jsonify }};
 
       canvas.hidden = false;
