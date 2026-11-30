@@ -1,95 +1,148 @@
 import { addBagItems, euros, hasPrice, products, sizesFor } from './store.js?v=product-pages';
-import { productUrl } from './product-link.js';
 
-const setId = new URL(location.href).searchParams.get('set');
-const data = document.querySelector('#shop-looks');
-const detail = document.querySelector('[data-look-detail]');
+function matchingLooks(catalog, product) {
+  const matches = [];
+  for (const look of catalog) {
+    const items = look.items.map(id => products.get(id));
+    if (!items.length || !items.every(Boolean)) continue;
+    const exact = items.find(item => item.id === product.id);
+    const match = exact || items.find(item => item.name === product.name);
+    if (match) matches.push({ look, items, match, exact: Boolean(exact) });
+  }
+  return matches.sort((a, b) => Number(b.exact) - Number(a.exact));
+}
 
-function element(tag, text, className) {
+function element(tag, value, className) {
   const node = document.createElement(tag);
-  if (text) node.textContent = text;
+  if (value) node.textContent = value;
   if (className) node.className = className;
   return node;
 }
 
-function productSizes(product, index) {
-  const group = element('fieldset');
-  group.append(element('legend', product.name));
-  const title = element('a', product.tone, 'look-product-link');
-  title.href = productUrl(product.id);
-  title.setAttribute('aria-label', `${product.name} in ${product.tone} ansehen`);
-  group.append(title);
-  const sizeGrid = element('div', '', 'look-size-grid');
+function makeSizeGroup(product, index, chosen) {
+  const group = element('fieldset', '', 'product-page-sizing');
+  group.dataset.lookProduct = product.id;
+  const legend = element('legend', product.name);
+  legend.append(element('span', product.tone, 'product-looks-tone'));
+  const sizeGrid = element('div', '', 'product-page-size-options');
   for (const size of sizesFor(product)) {
-    const label = element('label', '', 'look-size');
-    const input = element('input', '', 'visually-hidden');
-    input.type = 'radio';
-    input.name = `item-${index}`;
-    input.value = size;
-    input.required = true;
-    label.append(input, element('span', size));
+    const label = element('label');
+    const radio = element('input');
+    radio.type = 'radio';
+    radio.name = `look-size-${index}`;
+    radio.value = size;
+    radio.required = true;
+    radio.checked = size === chosen;
+    label.append(radio, element('span', size));
     sizeGrid.append(label);
   }
-  group.append(sizeGrid);
+  group.append(legend, sizeGrid);
   return group;
 }
 
-function renderLook(look, items) {
-  document.title = `${look.name} | ALOUÉ`;
-  detail.querySelector('[data-look-name]').textContent = look.name;
-  detail.querySelector('[data-look-description]').textContent = look.description;
+function initLooks(section, current, matches, requested) {
+  const options = section.querySelector('[data-look-options]');
+  const form = section.querySelector('[data-look-form]');
+  const choices = section.querySelector('[data-look-choices]');
+  const feedback = section.querySelector('[data-look-feedback]');
+  const variant = section.querySelector('[data-look-variant]');
+  const productForm = document.querySelector('[data-product-form]');
+  const sizesById = new Map();
+  const productSize = () => productForm?.querySelector('input[name="size"]:checked')?.value;
+  let selected;
 
-  const still = detail.querySelector('[data-look-still]');
-  still.classList.add(`look-still--${items.length}`);
-  still.replaceChildren(...items.map(product => {
+  const buttons = matches.map(({ look, match }, index) => {
+    const button = element('button', '', 'product-looks-card');
+    button.type = 'button';
+    button.setAttribute('aria-controls', 'product-look-selection');
+    button.setAttribute('aria-label', `${look.name}, ${match.name} in ${match.tone}`);
     const image = element('img');
-    image.src = product.photos[0];
-    image.alt = product.alt || `${product.name} in ${product.tone}`;
-    image.width = 600;
-    image.height = 900;
+    const imageUrl = new URL(look.image, import.meta.url);
+    imageUrl.searchParams.set('v', 'travel-fit');
+    image.src = imageUrl.href;
+    image.alt = '';
+    image.width = 1500;
+    image.height = 1000;
+    image.loading = 'lazy';
     image.decoding = 'async';
-    return image;
-  }));
-  const modelPhoto = detail.querySelector('[data-look-model-photo]');
-  const modelNote = detail.querySelector('[data-look-model-note]');
-  const viewButtons = [...detail.querySelectorAll('[data-look-view]')];
-  modelPhoto.src = new URL(look.image, import.meta.url).href;
-  modelPhoto.alt = `Beide ALOUÉ-Models im Komplettlook ${look.name}`;
-  modelNote.textContent = items.length === 2
-    ? 'Styling-Vorschau. Das Shirt ist separat erhältlich.' : 'Styling-Vorschau.';
-  for (const button of viewButtons) {
-    button.addEventListener('click', () => {
-      const modeled = button.dataset.lookView === 'models';
-      still.hidden = modeled;
-      modelPhoto.hidden = !modeled;
-      modelNote.hidden = !modeled;
-      viewButtons.forEach(view => view.setAttribute('aria-pressed', view === button));
-    });
+    button.append(image, element('span', look.name, 'product-looks-card-name'), element('span', match.tone, 'product-looks-card-tone'));
+    button.addEventListener('click', () => select(index));
+    const item = element('li');
+    item.append(button);
+    options.append(item);
+    return button;
+  });
+
+  function select(index) {
+    const entry = matches[index];
+    if (entry === selected) return;
+    selected = entry;
+    const { look, items, match, exact } = entry;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    section.querySelector('[data-look-name]').textContent = look.name;
+    section.querySelector('[data-look-description]').textContent = look.description || '';
+    variant.hidden = exact;
+    variant.textContent = exact ? '' : `${match.name} ist in diesem Look in ${match.tone} enthalten.`;
+    const price = items.every(hasPrice) ? euros(items.reduce((sum, item) => sum + item.price, 0)) : 'Setpreis folgt';
+    section.querySelector('[data-look-price]').textContent = price;
+    choices.replaceChildren(...items.map((item, position) => {
+      const chosen = sizesById.get(item.id) || (item.id === current.id ? productSize() : undefined);
+      return makeSizeGroup(item, position, chosen);
+    }));
+    feedback.hidden = true;
   }
-  detail.querySelector('[data-look-choices]').replaceChildren(...items.map(productSizes));
 
-  const total = items.every(hasPrice)
-    ? items.reduce((sum, { price }) => sum + price, 0) : null;
-  detail.querySelector('[data-look-price]').textContent = total === null ? 'Setpreis folgt'
-    : euros(total);
+  form.addEventListener('change', event => {
+    const id = event.target.closest('[data-look-product]')?.dataset.lookProduct;
+    if (id) sizesById.set(id, event.target.value);
+    feedback.hidden = true;
+  });
 
-  const form = detail.querySelector('[data-look-form]');
-  const feedback = detail.querySelector('[data-look-feedback]');
+  productForm?.addEventListener('change', event => {
+    if (event.target.name !== 'size' || sizesById.has(current.id)) return;
+    const group = [...choices.children].find(child => child.dataset.lookProduct === current.id);
+    const radio = group && [...group.querySelectorAll('input')].find(input => input.value === productSize());
+    if (radio) radio.checked = true;
+  });
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const values = new FormData(form);
-    const entries = items.map((product, index) => ({ id: product.id, size: values.get(`item-${index}`) }));
-    const added = addBagItems(entries, event.submitter || form.querySelector('[type="submit"]'));
-    feedback.hidden = added;
-    if (!added) feedback.textContent = 'Bitte prüfe die gewählten Größen.';
+    const data = new FormData(form);
+    const entries = selected.items.map((item, index) => ({ id: item.id, size: data.get(`look-size-${index}`) }));
+    const missing = entries.findIndex(({ size }) => !size);
+    if (missing >= 0) {
+      feedback.textContent = `Wähle eine Größe für ${selected.items[missing].name}.`;
+      feedback.hidden = false;
+      choices.children[missing].querySelector('input')?.focus();
+      return;
+    }
+
+    feedback.hidden = addBagItems(entries, event.submitter || form.querySelector('[type="submit"]'));
+    if (!feedback.hidden) feedback.textContent = 'Bitte prüfe deine Größenauswahl.';
   });
-  detail.hidden = false;
+
+  const requestedIndex = matches.findIndex(({ look }) => look.id === requested);
+  const initial = Math.max(requestedIndex, 0);
+  section.querySelector('[data-look-count]').textContent = matches.length === 1 ? '1 Look' : `${matches.length} Looks`;
+  select(initial);
+  section.hidden = false;
+
+  if (requestedIndex >= 0 || location.hash === '#komplettlooks') {
+    section.open = true;
+    requestAnimationFrame(() => {
+      const active = buttons[initial];
+      options.scrollLeft += active.getBoundingClientRect().left - options.getBoundingClientRect().left;
+      if (location.hash === '#komplettlooks') section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
 }
 
-if (setId && data && detail) {
-  const look = JSON.parse(data.textContent).find(entry => entry.id === setId);
-  const items = look?.items.map(id => products.get(id));
-  document.querySelector('[data-look-index]').hidden = true;
-  if (items?.length && items.every(Boolean)) renderLook(look, items);
-  else document.querySelector('[data-look-missing]').hidden = false;
+const section = document.querySelector('[data-product-looks]');
+const data = document.querySelector('#shop-looks');
+const params = new URLSearchParams(location.search);
+const current = products.get(params.get('artikel'));
+
+if (section && data && current) {
+  const matches = matchingLooks(JSON.parse(data.textContent), current);
+  if (matches.length) initLooks(section, current, matches, params.get('look'));
 }

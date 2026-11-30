@@ -41,12 +41,12 @@
       <div class="outfit-workspace">
         <div class="outfit-preview">
           <div class="outfit-models" role="group" aria-label="Model wählen">
-            <button type="button" data-outfit-model="espresso" data-name="Model 1" data-src="{{ '/style-model-espresso.jpg' | relative_url }}" aria-pressed="true"><span class="outfit-model-thumb" style="--outfit-thumb:url('{{ '/style-model-espresso.jpg' | relative_url }}')" aria-hidden="true"></span>Model 1</button>
-            <button type="button" data-outfit-model="kit" data-name="Model 2" data-src="{{ '/style-model-kit.jpg' | relative_url }}" aria-pressed="false"><span class="outfit-model-thumb" style="--outfit-thumb:url('{{ '/style-model-kit.jpg' | relative_url }}')" aria-hidden="true"></span>Model 2</button>
+            <button type="button" data-outfit-model="espresso" data-name="Model 1" data-src="{{ '/style-model-espresso.jpg' | relative_url }}?v=travel-fit" aria-pressed="true"><span class="outfit-model-thumb" style="--outfit-thumb:url('{{ '/style-model-espresso.jpg' | relative_url }}?v=travel-fit')" aria-hidden="true"></span>Model 1</button>
+            <button type="button" data-outfit-model="kit" data-name="Model 2" data-src="{{ '/style-model-kit.jpg' | relative_url }}?v=travel-fit" aria-pressed="false"><span class="outfit-model-thumb" style="--outfit-thumb:url('{{ '/style-model-kit.jpg' | relative_url }}?v=travel-fit')" aria-hidden="true"></span>Model 2</button>
           </div>
           <figure class="outfit-stage">
             <div class="outfit-portrait">
-              <img data-outfit-poster src="{{ '/style-model-espresso.jpg' | relative_url }}" width="800" height="1200" alt="Model 1 aus der ALOUÉ-Kampagne" loading="lazy" decoding="async">
+              <img data-outfit-poster src="{{ '/style-model-espresso.jpg' | relative_url }}?v=travel-fit" width="800" height="1200" alt="Model 1 aus der ALOUÉ-Kampagne" loading="lazy" decoding="async">
               <canvas data-outfit-canvas hidden></canvas>
             </div>
             <figcaption>Styling-Vorschau</figcaption>
@@ -75,10 +75,10 @@
           <div class="outfit-selection" id="outfit-selection" data-outfit-panel="selection">
             <div class="outfit-selection-heading">
               <h3>Im Look</h3>
-              <button type="button" class="outfit-match" data-outfit-match aria-describedby="outfit-match-note">Passend kombinieren <span aria-hidden="true">↗</span></button>
+              <button type="button" class="outfit-match" data-outfit-match aria-describedby="outfit-match-note"><span data-outfit-match-label>Passend kombinieren</span> <span aria-hidden="true">↗</span></button>
             </div>
             <p class="outfit-match-note" id="outfit-match-note" data-outfit-match-note hidden></p>
-            <button type="button" class="outfit-match outfit-match-reset" data-outfit-match-reset hidden>Auswahl für Vorschläge freigeben</button>
+            <button type="button" class="outfit-match outfit-match-reset" data-outfit-match-reset hidden>Alle Teile freigeben</button>
             <ul class="outfit-summary" data-outfit-summary role="list"></ul>
           </div>
 

@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/liquid-glass.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/store.css' | relative_url }}?v=product-pages">
+  <link rel="stylesheet" href="{{ '/store.css' | relative_url }}?v=dark-header">
   {% if shop_product_layout %}
   <link rel="stylesheet" href="{{ '/product-page.css' | relative_url }}?v=product-pages">
   {% elsif page.name == 'index.html' %}
-  <link rel="stylesheet" href="{{ '/outfit.css' | relative_url }}?v=product-pages">
+  <link rel="stylesheet" href="{{ '/outfit.css' | relative_url }}?v=better-looks">
   {% endif %}
-  {% if shop_looks_layout %}<link rel="stylesheet" href="{{ '/looks.css' | relative_url }}?v=look-sets">{% endif %}
+  {% if shop_looks_layout %}<link rel="stylesheet" href="{{ '/looks.css' | relative_url }}?v=inline-looks">{% endif %}
   <script type="module" src="{{ '/store.js' | relative_url }}?v=product-pages"></script>
 </head>

@@ -9,5 +9,6 @@
 .catalog-styling-grid figcaption { margin-top: .55rem; color: var(--muted); font-size: .82rem; }
 @media (max-width: 520px) {
   .catalog-styling { width: calc(100% - 2rem); }
+  .product-page .catalog-styling { width: 100%; margin-bottom: 0; }
   .catalog-styling-heading p, .catalog-styling-status { font-size: .88rem; }
 }

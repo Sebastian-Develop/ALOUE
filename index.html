@@ -5,12 +5,11 @@ layout: null
 {% assign products = shop.products | where: 'featured', true | slice: 0, 3 %}
 {% assign shop_title = 'ALOUÉ | Kollektion 01' %}
 {% assign shop_description = 'Entdecke die erste Menswear-Kollektion von ALOUÉ mit Jacken, Baumwollshirts und Travelhosen.' %}
-{% assign shop_looks_layout = true %}
 {% include_relative _shop-head.html %}
 {% include_relative _shop-header.html %}
   <main id="hauptinhalt" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-image" src="{{ '/campaign-aloue.jpg' | relative_url }}" alt="Zwei Models in der Espressojacke und der beigen Wendejacke vor einer Betonfassade" width="1536" height="1024" fetchpriority="high">
+      <img class="hero-image" src="{{ '/campaign-aloue.jpg' | relative_url }}?v=travel-fit" alt="Zwei Models in der Espressojacke und der beigen Wendejacke vor einer Betonfassade" width="1536" height="1024" fetchpriority="high">
       <div class="hero-content">
         <p class="eyebrow">ALOUÉ / Kollektion 01</p>
         <h1 id="hero-title">Form in<br><em>Ruhe.</em></h1>
@@ -29,15 +28,6 @@ layout: null
       <div class="home-shop-nav" id="menswear">
 {% include_relative _shop-category-bar.html %}
       </div>
-    </section>
-
-    <section class="home-looks container" aria-labelledby="home-looks-title">
-      <div class="collection-header">
-        <h2 id="home-looks-title">Komplettlooks.</h2>
-        <a class="shop-all" href="{{ '/looks/' | relative_url }}">Alle Looks <span aria-hidden="true">→</span></a>
-      </div>
-      {% assign displayed_looks = shop.looks | slice: 0, 4 %}
-{% include_relative _shop-look-cards.html %}
     </section>
 
     {% if shop.films.size > 0 %}
@@ -62,7 +52,7 @@ layout: null
 
     <section class="editorial container" id="editorial" aria-labelledby="editorial-title">
       <div class="editorial-image">
-        <img src="{{ '/campaign-aloue.jpg' | relative_url }}" alt="Die beiden Looks aus Jacke, Baumwollshirt und Travelhose" width="1536" height="1024" loading="lazy" decoding="async">
+        <img src="{{ '/campaign-aloue.jpg' | relative_url }}?v=travel-fit" alt="Die beiden Looks aus Jacke, Baumwollshirt und Travelhose" width="1536" height="1024" loading="lazy" decoding="async">
       </div>
       <div class="editorial-copy">
         <p class="eyebrow">Editorial / Kollektion 01</p>
@@ -75,5 +65,6 @@ layout: null
 {% include_relative _shop-outfits.html %}
 
   </main>
-  <script type="module" src="{{ '/outfit.js' | relative_url }}?v=product-pages"></script>
+  <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
+  <script type="module" src="{{ '/outfit.js' | relative_url }}?v=better-looks"></script>
 {% include_relative _shop-end.html %}

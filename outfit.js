@@ -1,4 +1,4 @@
-import { matchOutfit } from './outfit-match.js?v=look-refine';
+import { matchOutfit, outfitSignature } from './outfit-match.js?v=better-looks';
 import { initOutfitSize } from './outfit-size.js?v=size-advice-scroll';
 import { productUrl } from './product-link.js';
 
@@ -53,7 +53,7 @@ function previewKind(slot, product) {
   return 'wool-jacket';
 }
 
-function initOutfitBuilder(root, catalog) {
+function initOutfitBuilder(root, catalog, curatedLooks) {
   const inventory = catalog.map(product => ({
     ...product,
     photo: new URL(product.image, import.meta.url).href,
@@ -73,6 +73,7 @@ function initOutfitBuilder(root, catalog) {
   const count = root.querySelector('[data-outfit-count]');
   const summary = root.querySelector('[data-outfit-summary]');
   const match = root.querySelector('[data-outfit-match]');
+  const matchLabel = match.querySelector('[data-outfit-match-label]');
   const matchNote = root.querySelector('[data-outfit-match-note]');
   const matchReset = root.querySelector('[data-outfit-match-reset]');
   const layerButton = root.querySelector('[data-outfit-layer]');
@@ -91,8 +92,10 @@ function initOutfitBuilder(root, catalog) {
     items: Object.fromEntries(Object.keys(slots).map(slot => [
       slot, products.has(presets.espresso[slot]) ? presets.espresso[slot] : groups[slot][0]?.id || null,
     ])),
-    anchor: '',
     pinned: new Set(),
+    seenLooks: new Set(),
+    matchMessage: '',
+    restartSuggestions: false,
     showJacket: true,
   };
   let previewVersion = 0;
@@ -102,6 +105,30 @@ function initOutfitBuilder(root, catalog) {
   const selected = slot => products.get(state.items[slot]);
   const updateSizeAdvice = initOutfitSize(root.querySelector('[data-outfit-size]'), () =>
     Object.entries(slots).map(([slot, { label }]) => ({ slot, label, product: selected(slot) })));
+
+  function resetSuggestions() {
+    state.seenLooks.clear();
+    state.matchMessage = '';
+    state.restartSuggestions = false;
+  }
+
+  function canRecommend() {
+    return Object.keys(slots).some(slot => !state.pinned.has(slot)
+      && (slot !== 'jacket' || state.items.jacket !== null)
+      && groups[slot].some(product => product.id !== state.items[slot]));
+  }
+
+  function renderMatch() {
+    const available = canRecommend();
+    match.disabled = !available;
+    matchReset.hidden = available || !state.pinned.size;
+    matchLabel.textContent = state.restartSuggestions ? 'Vorschläge neu starten'
+      : state.seenLooks.size ? 'Weiterer Vorschlag' : 'Passend kombinieren';
+    matchNote.textContent = state.matchMessage || (!available && state.pinned.size
+      ? 'Gib ein Teil frei, um neue Vorschläge zu sehen.'
+      : state.pinned.size ? 'Deine fest gewählten Teile bleiben im Look.' : '');
+    matchNote.hidden = !matchNote.textContent;
+  }
 
   function setMobilePanel(panel) {
     if (panel) root.dataset.editorPanel = panel;
@@ -166,13 +193,7 @@ function initOutfitBuilder(root, catalog) {
   function renderSelection() {
     markSelectedChoices();
     updateLayerButton();
-    const activeSlots = Object.keys(slots).filter(slot => state.items[slot]);
-    const allPinned = activeSlots.length > 0 && activeSlots.every(slot => state.pinned.has(slot));
-    match.disabled = allPinned;
-    matchReset.hidden = !allPinned;
-    matchNote.textContent = allPinned ? 'Alle Teile im Look sind fest gewählt.' :
-      state.pinned.size ? 'Deine gewählten Teile bleiben im Look.' : '';
-    matchNote.hidden = !matchNote.textContent;
+    renderMatch();
     for (const button of presetButtons) {
       const preset = presets[button.dataset.outfitPreset];
       button.disabled = !preset || !Object.values(preset).every(id => products.has(id));
@@ -207,6 +228,13 @@ function initOutfitBuilder(root, catalog) {
         }
       }
       row.append(variant);
+      if (product && state.pinned.has(slot)) {
+        const release = element('button', 'outfit-unpin', 'Für Vorschläge freigeben');
+        release.type = 'button';
+        release.dataset.outfitUnpin = slot;
+        release.setAttribute('aria-label', `${product.name} in ${product.tone} für Vorschläge freigeben`);
+        row.append(release);
+      }
       return row;
     }));
     updateSizeAdvice();
@@ -266,7 +294,7 @@ function initOutfitBuilder(root, catalog) {
     }
 
     try {
-      previewModule ??= import('./outfit-preview.js?v=beige-wool-plate');
+      previewModule ??= import('./outfit-preview.js?v=travel-fit');
       const { renderOutfitPreview } = await previewModule;
       if (version !== previewVersion) return;
       const rendered = await renderOutfitPreview(canvas, outfit);
@@ -301,23 +329,45 @@ function initOutfitBuilder(root, catalog) {
   function chooseItem(slot, id) {
     const revealsJacket = slot === 'jacket' && id && !state.showJacket;
     if (state.items[slot] === id && (!id || state.pinned.has(slot)) && !revealsJacket) return;
+    resetSuggestions();
     state.items[slot] = id;
     if (id) {
       state.pinned.add(slot);
-      state.anchor = slot;
       if (slot === 'jacket') state.showJacket = true;
     } else {
       state.pinned.delete(slot);
-      if (state.anchor === slot) state.anchor = '';
     }
     const product = selected(slot);
     commitOutfit(product ? `${product.name} in ${product.tone} ausgewählt.` : 'Jacke oder Weste aus dem Look entfernt.');
   }
 
+  function suggestOutfit() {
+    if (state.restartSuggestions) resetSuggestions();
+    const previous = state.items;
+    const preferred = presets[state.model] || presets.espresso;
+    const next = matchOutfit(groups, products, previous, preferred, state.pinned, {
+      seen: state.seenLooks, curatedLooks,
+    });
+    if (!next) {
+      state.restartSuggestions = state.seenLooks.size > 0;
+      state.matchMessage = 'Für diese Auswahl gibt es keinen weiteren passenden Vorschlag.';
+      renderMatch();
+      feedback.textContent = state.matchMessage;
+      return;
+    }
+
+    state.seenLooks.add(outfitSignature(previous));
+    state.items = next;
+    if (next.jacket && next.jacket !== previous.jacket) state.showJacket = true;
+    const changed = Object.entries(slots).filter(([slot]) => previous[slot] !== next[slot]).map(([, { label }]) => label);
+    state.matchMessage = `Neue Auswahl für ${new Intl.ListFormat('de').format(changed)}.`;
+    commitOutfit(state.matchMessage);
+  }
+
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || !root.contains(button)) return;
-    const { outfitSlot, outfitModel, outfitPreset, outfitChoice, outfitPanelToggle } = button.dataset;
+    const { outfitSlot, outfitModel, outfitPreset, outfitChoice, outfitPanelToggle, outfitUnpin } = button.dataset;
 
     if (outfitPanelToggle) {
       if (root.dataset.editorPanel === outfitPanelToggle) return returnToLook();
@@ -335,10 +385,12 @@ function initOutfitBuilder(root, catalog) {
       showJacketInPreview(outfitSlot !== 'shirt');
     } else if (outfitModel && models.has(outfitModel) && state.model !== outfitModel) {
       state.model = outfitModel;
+      resetSuggestions();
+      renderMatch();
       updateModel();
       updatePreview();
     } else if (outfitPreset && presets[outfitPreset] && !button.disabled) {
-      state.anchor = '';
+      resetSuggestions();
       state.pinned.clear();
       state.showJacket = true;
       state.items = { ...presets[outfitPreset] };
@@ -349,18 +401,15 @@ function initOutfitBuilder(root, catalog) {
     } else if (button.hasAttribute('data-outfit-remove-jacket')) {
       chooseItem('jacket', null);
       summary.querySelector('[data-outfit-empty-jacket]')?.focus({ preventScroll: true });
-    } else if (button === matchReset) {
-      state.pinned.clear();
-      state.anchor = '';
+    } else if (button === matchReset || outfitUnpin) {
+      if (outfitUnpin) state.pinned.delete(outfitUnpin);
+      else state.pinned.clear();
+      resetSuggestions();
       renderSelection();
-      feedback.textContent = 'Die Kombination ist für Vorschläge freigegeben.';
+      feedback.textContent = outfitUnpin ? 'Das Teil ist für Vorschläge freigegeben.' : 'Alle Teile sind für Vorschläge freigegeben.';
       match.focus({ preventScroll: true });
     } else if (button === match) {
-      const preferred = presets[state.model] || presets.espresso;
-      state.items = matchOutfit(groups, products, state.items, state.anchor, preferred, state.pinned);
-      state.showJacket = true;
-      commitOutfit('Passende Stücke für den Look ausgewählt.');
-      if (mobileStudio.matches && root.dataset.editorPanel) returnToLook();
+      suggestOutfit();
     } else if (button === layerButton && selected('jacket')) {
       showJacketInPreview(!state.showJacket);
     }
@@ -398,4 +447,6 @@ function initOutfitBuilder(root, catalog) {
 
 const builder = document.querySelector('[data-outfit]');
 const catalog = document.querySelector('#shop-catalog');
-if (builder && catalog) initOutfitBuilder(builder, JSON.parse(catalog.textContent));
+const curatedLooks = document.querySelector('#shop-looks');
+if (builder && catalog) initOutfitBuilder(builder, JSON.parse(catalog.textContent),
+  curatedLooks ? JSON.parse(curatedLooks.textContent) : []);

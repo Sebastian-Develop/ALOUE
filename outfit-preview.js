@@ -372,7 +372,7 @@ export async function renderOutfitPreview(canvas, { model, trousers, shirt, jack
   const preserveOuterwear = jacket?.id === 'wool-blend-jacket-beige';
   const plateName = preserveOuterwear ? 'wool-jacket-beige'
     : kind === 'gilet' && topKind === 'longsleeve' ? 'gilet-longsleeve' : kind;
-  const src = new URL(`style-plate-${plateName}.jpg`, import.meta.url).href;
+  const src = new URL(`style-plate-${plateName}.jpg?v=travel-fit`, import.meta.url).href;
   const key = `${plateName}:${right}`;
   const [{ bitmap, masks }, ...colors] = await Promise.all([
     cached(plateCache, key, () => preparePlate(src, right, Boolean(jacket), preserveOuterwear), 4),

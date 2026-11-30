@@ -1,5 +1,13 @@
 const slots = ['jacket', 'shirt', 'trousers'];
 
+function visualId(slot, id) {
+  return slot === 'trousers' && id ? id.replace(/-l3[24]-/, '-l-') : id ?? '';
+}
+
+export function outfitSignature(selection) {
+  return slots.map(slot => visualId(slot, selection[slot])).join('|');
+}
+
 // These catalogue photos show the reverse side. The preview samples the same shell.
 const reverseSidePhotos = new Set([
   'men-gilet-reversible-falcon-espresso',
@@ -34,28 +42,31 @@ function formality(product, slot) {
 }
 
 function piece(slot, id, product) {
-  if (!product) return { id, color: null, formality: null, material: '' };
+  const visual = visualId(slot, id);
+  if (!product) return { id, visual, color: null, formality: null, material: '' };
   const side = reverseSidePhotos.has(id) ? 1 : 0;
   return {
     id,
+    visual,
     color: colorFromSwatch(product.swatches?.[side] || product.swatches?.[0]),
     formality: formality(product, slot),
     material: product.material || '',
   };
 }
 
-function pairScore(left, right, targetContrast) {
+function pairScore(left, right, targetContrast, coordinated = false) {
   if (!left.id || !right.id) return 0;
   let score = 0;
   if (left.color && right.color) {
     const first = left.color;
     const second = right.color;
     const contrast = Math.abs(first.lightness - second.lightness);
-    // Close values make the garment boundaries disappear. Allow stronger contrasts,
-    // such as a light shirt under a dark jacket, when there is enough separation.
-    score += 1 - Math.max(0, targetContrast - contrast) * 2.4 - Math.max(0, contrast - targetContrast) * .85;
+    // The shirt needs visual separation from surrounding layers. Outerwear and
+    // trousers can share a tone, especially when they use the same fabric.
+    score += 1 - Math.max(0, targetContrast - contrast) * (coordinated ? .9 : 2.4)
+      - Math.max(0, contrast - targetContrast) * .85;
     const separation = Math.hypot(contrast, first.a - second.a, first.b - second.b);
-    if (separation < .08) score -= .48 * (1 - separation / .08);
+    if (separation < .08) score -= (coordinated ? .1 : .48) * (1 - separation / .08);
     const chroma = Math.min(first.chroma, second.chroma);
     if (chroma > .023) {
       const hueAgreement = (first.a * second.a + first.b * second.b) / (first.chroma * second.chroma);
@@ -70,10 +81,31 @@ function pairScore(left, right, targetContrast) {
   return score;
 }
 
-export function matchOutfit(groups, products, selection, anchor, preferredLook, pinned = new Set()) {
+function curatedCombinations(groups, products, looks) {
+  const slotById = new Map(slots.flatMap(slot => (groups[slot] || []).map(({ id }) => [id, slot])));
+  const pairs = new Set();
+  const complete = new Set();
+  for (const look of looks) {
+    if (!Array.isArray(look?.items) || look.items.length < 2 || look.items.length > slots.length) continue;
+    if (!look.items.every(id => slotById.has(id) && products.has(id))) continue;
+    const items = Object.fromEntries(look.items.map(id => [slotById.get(id), id]));
+    if (Object.keys(items).length !== look.items.length) continue;
+
+    const [first, second, third] = slots.filter(slot => items[slot]).map(slot => visualId(slot, items[slot]));
+    pairs.add(`${first}|${second}`);
+    if (third) {
+      pairs.add(`${first}|${third}`);
+      pairs.add(`${second}|${third}`);
+      complete.add(outfitSignature(items));
+    }
+  }
+  return { pairs, complete };
+}
+
+export function matchOutfit(groups, products, selection, preferredLook, pinned = new Set(), { seen = new Set(), curatedLooks = [] } = {}) {
   const options = Object.fromEntries(slots.map(slot => {
     const id = selection[slot] ?? null;
-    const keep = pinned.has(slot) || slot === anchor || (slot === 'jacket' && selection.jacket === null);
+    const keep = pinned.has(slot) || (slot === 'jacket' && selection.jacket === null);
     const candidates = groups[slot] || [];
     if (keep || !candidates.length) return [slot, [piece(slot, id, products.get(id))]];
     const ranked = candidates.map(product => piece(slot, product.id, product));
@@ -81,21 +113,30 @@ export function matchOutfit(groups, products, selection, anchor, preferredLook, 
     return [slot, ranked];
   }));
 
-  let best = { ...selection };
+  const { pairs, complete } = curatedCombinations(groups, products, curatedLooks);
+  const pairBonus = (left, right) => pairs.has(`${left.visual}|${right.visual}`) ? .14 : 0;
+  const shirtTrouser = options.shirt.map(shirt => options.trousers.map(trousers =>
+    pairScore(shirt, trousers, .24) + pairBonus(shirt, trousers)));
+  const jacketTrouser = options.jacket.map(jacket => options.trousers.map(trousers =>
+    pairScore(jacket, trousers, .14, true) * 1.2 + pairBonus(jacket, trousers)));
+  const current = outfitSignature(selection);
+  const preferred = (slot, item) => item.id && item.id === preferredLook?.[slot] ? .07 : 0;
+  const accent = item => Number(item.color?.chroma > .045);
+  let best = null;
   let bestScore = -Infinity;
-  for (const jacket of options.jacket) {
-    for (const shirt of options.shirt) {
-      for (const trousers of options.trousers) {
-        const matched = { jacket: jacket.id, shirt: shirt.id, trousers: trousers.id };
-        const preference = slots.filter(slot => matched[slot] && matched[slot] === preferredLook?.[slot]).length * .07;
-        const accentCount = [jacket, shirt, trousers].filter(item => item.color?.chroma > .045).length;
-        const neutralShirt = shirt.color ? .18 * (1 - Math.min(1, shirt.color.chroma / .05)) : 0;
-        const score = pairScore(jacket, shirt, .29) +
-          pairScore(shirt, trousers, .24) +
-          pairScore(jacket, trousers, .28) * 1.2 +
-          neutralShirt - Math.max(0, accentCount - 1) * .2 + preference;
+  for (const [j, jacket] of options.jacket.entries()) {
+    for (const [s, shirt] of options.shirt.entries()) {
+      const neutralShirt = shirt.color ? .18 * (1 - Math.min(1, shirt.color.chroma / .05)) : 0;
+      const upper = pairScore(jacket, shirt, .29) + pairBonus(jacket, shirt) +
+        preferred('jacket', jacket) + preferred('shirt', shirt) + neutralShirt;
+      const upperAccents = accent(jacket) + accent(shirt);
+      for (const [t, trousers] of options.trousers.entries()) {
+        const signature = `${jacket.visual}|${shirt.visual}|${trousers.visual}`;
+        if (signature === current || seen.has(signature)) continue;
+        const score = upper + shirtTrouser[s][t] + jacketTrouser[j][t] + preferred('trousers', trousers) -
+          Math.max(0, upperAccents + accent(trousers) - 1) * .2 + (complete.has(signature) ? .28 : 0);
         if (score > bestScore) {
-          best = { ...selection, ...matched };
+          best = { ...selection, jacket: jacket.id, shirt: shirt.id, trousers: trousers.id };
           bestScore = score;
         }
       }

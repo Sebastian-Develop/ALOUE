@@ -1,12 +1,17 @@
-  <footer class="footer">
+  <footer class="footer" id="footer">
     <div class="container footer-inner">
       <a class="brand" href="{{ '/' | relative_url }}" aria-label="ALOUÉ Startseite"><img src="{{ '/wordmark.png' | relative_url }}" width="640" height="166" alt="ALOUÉ"></a>
-      <nav aria-label="Fußnavigation">
-        <a href="{{ '/collections/menswear/' | relative_url }}">Menswear</a>
-        <a href="{{ '/looks/' | relative_url }}">Komplettlooks</a>
-        {% if shop.films.size > 0 %}<a href="{{ '/' | relative_url }}#filme">Filme</a>{% endif %}
-        <a href="{{ '/' | relative_url }}#editorial">Editorial</a>
-      </nav>
+      <div class="footer-links">
+        <nav aria-label="Fußnavigation">
+          <a href="{{ '/collections/menswear/' | relative_url }}">Menswear</a>
+          {% if shop.films.size > 0 %}<a href="{{ '/' | relative_url }}#filme">Filme</a>{% endif %}
+          <a href="{{ '/' | relative_url }}#editorial">Editorial</a>
+        </nav>
+        <p class="footer-credit">
+          <span>design and create by <strong>Sebastian R.P</strong></span>
+          <span class="footer-credit-refraction" aria-hidden="true"><span>design and create by <strong>Sebastian R.P</strong></span></span>
+        </p>
+      </div>
     </div>
   </footer>
 

@@ -6,6 +6,7 @@ permalink: /products/
 {% assign shop_title = 'Produktdetails | ALOUÉ' %}
 {% assign shop_description = 'Entdecke die Details zur Menswear-Kollektion von ALOUÉ.' %}
 {% assign shop_product_layout = true %}
+{% assign shop_looks_layout = true %}
 {% include_relative _shop-head.html %}
 {% include_relative _shop-header.html %}
   <main id="hauptinhalt" class="product-page container" tabindex="-1" data-product-page>
@@ -48,6 +49,7 @@ permalink: /products/
           <p class="product-page-form-message" data-product-size-message role="status" hidden></p>
           <button class="action dark product-page-add" type="submit">In die Tasche legen</button>
         </form>
+        {% include_relative _shop-look-cards.html %}
         <p class="product-page-description" data-product-description></p>
         <dl class="product-page-facts">
           <div data-product-material-row><dt>Material</dt><dd data-product-material></dd></div>
@@ -71,5 +73,7 @@ permalink: /products/
     {% include_relative _shop-product-styling.html %}
   </main>
   <script id="shop-product-categories" type="application/json">{{ shop.collections | jsonify | replace: '<', '\u003c' }}</script>
+  <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
   <script type="module" src="{{ '/product-page.js' | relative_url }}?v=product-pages"></script>
+  <script type="module" src="{{ '/looks.js' | relative_url }}?v=inline-looks"></script>
 {% include_relative _shop-end.html %}

@@ -1,14 +1,20 @@
-      <ul class="look-grid" role="list">
-        {% for look in displayed_looks %}
-          <li>
-            <a class="look-card" href="{{ '/looks/' | relative_url }}?set={{ look.id | uri_escape }}">
-              {% assign image = look.image | prepend: '/' %}
-              <img class="look-card-photo" src="{{ image | relative_url }}" width="1500" height="1000" alt="" loading="lazy" decoding="async">
-              <div class="look-card-caption">
-                <h3>{{ look.name | escape }}</h3>
-                <span>{{ look.items.size }} Teile <span aria-hidden="true">→</span></span>
-              </div>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
+        <details class="product-looks" id="komplettlooks" data-product-looks hidden>
+          <summary>
+            <span>Komplettlook dazu wählen</span>
+            <span class="product-looks-summary-meta"><span data-look-count></span><svg aria-hidden="true"><use href="#chevron-icon"/></svg></span>
+          </summary>
+          <div class="product-looks-content">
+            <ul class="product-looks-options" aria-label="Passende Komplettlooks" role="list" data-look-options></ul>
+            <section class="product-looks-selection" id="product-look-selection" aria-labelledby="product-look-title">
+              <h2 id="product-look-title" data-look-name></h2>
+              <p class="product-looks-description" data-look-description></p>
+              <p class="product-looks-variant" data-look-variant hidden></p>
+              <form data-look-form novalidate>
+                <div class="product-looks-choices" data-look-choices></div>
+                <p class="product-looks-price" data-look-price></p>
+                <p class="product-page-form-message" data-look-feedback role="status" hidden></p>
+                <button class="action dark product-looks-add" type="submit">Komplettlook in die Tasche</button>
+              </form>
+            </section>
+          </div>
+        </details>

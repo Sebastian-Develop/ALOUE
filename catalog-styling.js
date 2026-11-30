@@ -1,4 +1,4 @@
-import { renderOutfitPreview } from './outfit-preview.js?v=beige-wool-plate';
+import { renderOutfitPreview } from './outfit-preview.js?v=travel-fit';
 
 const outerCuts = { wendewesten: 'gilet', wendejacken: 'reversible-jacket', kapuzenjacken: 'parka' };
 

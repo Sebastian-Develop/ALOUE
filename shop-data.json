@@ -350,7 +350,7 @@ products:
     collections: ["t-shirts-longsleeves"]
     name: "Lustre Cotton Longsleeve"
     tone: "Teal Blue"
-    swatches: ["#446278"]
+    swatches: ["#395a61"]
     sizes: ["XS", "S", "M", "L", "XL", "XXL", "XXXL"]
     image: "produkt-men-cotton-shirt-long-sleeves-teal-blue.jpg"
     alt: "Lustre Cotton Longsleeve in Teal Blue"
