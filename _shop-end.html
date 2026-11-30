@@ -1,16 +1,18 @@
-  <footer class="footer" id="footer">
-    <div class="container footer-inner">
-      <a class="brand" href="{{ '/' | relative_url }}" aria-label="ALOUÉ Startseite"><img src="{{ '/wordmark.png' | relative_url }}" width="640" height="166" alt="ALOUÉ"></a>
-      <div class="footer-links">
-        <nav aria-label="Fußnavigation">
-          <a href="{{ '/collections/menswear/' | relative_url }}">Menswear</a>
-          {% if shop.films.size > 0 %}<a href="{{ '/' | relative_url }}#filme">Filme</a>{% endif %}
-          <a href="{{ '/' | relative_url }}#editorial">Editorial</a>
-        </nav>
-        <p class="footer-credit">design and create by <strong>Sebastian R.P</strong></p>
+  <div class="footer-boundary">
+    <footer class="footer" id="footer">
+      <div class="container footer-inner">
+        <a class="brand" href="{{ '/' | relative_url }}" aria-label="ALOUÉ Startseite"><img src="{{ '/wordmark.png' | relative_url }}" width="640" height="166" alt="ALOUÉ"></a>
+        <div class="footer-links">
+          <nav aria-label="Fußnavigation">
+            <a href="{{ '/collections/menswear/' | relative_url }}">Menswear</a>
+            {% if shop.films.size > 0 %}<a href="{{ '/' | relative_url }}#filme">Filme</a>{% endif %}
+            <a href="{{ '/' | relative_url }}#editorial">Editorial</a>
+          </nav>
+          <p class="footer-credit">design and create by <strong>Sebastian R.P</strong></p>
+        </div>
       </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <dialog id="menu" aria-labelledby="menu-title">
     <div class="dialog-heading"><h2 id="menu-title">Menü</h2><button type="button" class="icon-button glass" data-close aria-label="Menü schließen"><svg><use href="#close-icon"/></svg></button></div>

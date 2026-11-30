@@ -294,6 +294,8 @@ h1 em { color: #e5d6bf; }
 .outline { border: 1px solid #746958; }
 .outline:hover { background: #d8cbb9; }
 .masthead:not(.is-scrolled) .bar, .footer { color: #dfd5c7; background: #24211e; }
+/* Safari can extend the footer color beneath its toolbar. The wrapper limits sticky travel to zero. */
+.footer-boundary > .footer { position: sticky; bottom: 0; }
 .footer-inner { min-height: 125px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; padding-block: 1.7rem; }
 .masthead:not(.is-scrolled) .brand img, .footer img { filter: invert(.92); }
 .footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
