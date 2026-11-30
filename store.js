@@ -1,5 +1,4 @@
 import { productUrl } from './product-link.js';
-import { attachFooterRefraction } from './footer-refraction.js?v=footer-glass';
 
 const masthead = document.querySelector('.masthead');
 const bar = masthead.querySelector('.bar');
@@ -23,16 +22,15 @@ const updateGlass = () => {
 onTransparencyChange(updateGlass);
 updateGlass();
 
-let sharedGlassScene;
 import('./nav-refraction.js?v=footer-glass').then(async ({ attachNavRefraction }) => {
-  const updateMap = await attachNavRefraction(bar, scene => { sharedGlassScene = scene; });
+  const updateMap = await attachNavRefraction(bar);
   if (updateMap) {
     onTransparencyChange(updateMap);
     updateMap();
   }
 }).catch(() => {
   // Keep the CSS glass surface if the optics module cannot load.
-}).finally(() => attachFooterRefraction(sharedGlassScene));
+});
 
 const catalog = JSON.parse(document.querySelector('#shop-catalog').textContent);
 export const products = new Map(catalog.map(product => [product.id, {
