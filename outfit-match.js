@@ -1,4 +1,14 @@
 const slots = ['jacket', 'shirt', 'trousers'];
+const slotCollections = {
+  jacket: ['jacken', 'wendewesten'],
+  shirt: ['t-shirts-longsleeves'],
+  trousers: ['hosen-shorts'],
+};
+
+export function groupOutfitProducts(inventory) {
+  return Object.fromEntries(slots.map(slot => [slot, inventory.filter(product =>
+    product.collections.some(collection => slotCollections[slot].includes(collection)))]));
+}
 
 function visualId(slot, id) {
   return slot === 'trousers' && id ? id.replace(/-l3[24]-/, '-l-') : id ?? '';
@@ -81,6 +91,11 @@ function pairScore(left, right, targetContrast, coordinated = false) {
   return score;
 }
 
+function outfitPairScore(leftSlot, left, rightSlot, right) {
+  if (leftSlot !== 'shirt' && rightSlot !== 'shirt') return pairScore(left, right, .14, true) * 1.2;
+  return pairScore(left, right, leftSlot === 'jacket' || rightSlot === 'jacket' ? .29 : .24);
+}
+
 function curatedCombinations(groups, products, looks) {
   const slotById = new Map(slots.flatMap(slot => (groups[slot] || []).map(({ id }) => [id, slot])));
   const pairs = new Set();
@@ -102,6 +117,38 @@ function curatedCombinations(groups, products, looks) {
   return { pairs, complete };
 }
 
+export function recommendOutfitComplements(groups, products, cartIds, curatedLooks = []) {
+  const cart = new Set(cartIds);
+  const anchors = slots.map(slot => groups[slot].filter(({ id }) => cart.has(id))
+    .map(product => piece(slot, product.id, product)));
+  if (anchors.every(group => !group.length) || anchors.every(group => group.length)) return [];
+
+  const { pairs } = curatedCombinations(groups, products, curatedLooks);
+  const recommendations = [];
+  for (const [index, slot] of slots.entries()) {
+    if (anchors[index].length) continue;
+    let best = null;
+    let bestScore = -Infinity;
+    for (const product of groups[slot]) {
+      if (cart.has(product.id)) continue;
+      const candidate = piece(slot, product.id, product);
+      const score = anchors.reduce((total, group, otherIndex) => {
+        if (!group.length) return total;
+        return total + Math.max(...group.map(anchor => {
+          const key = otherIndex < index ? `${anchor.visual}|${candidate.visual}` : `${candidate.visual}|${anchor.visual}`;
+          return outfitPairScore(slot, candidate, slots[otherIndex], anchor) + (pairs.has(key) ? .42 : 0);
+        }));
+      }, 0);
+      if (score > bestScore) {
+        best = product;
+        bestScore = score;
+      }
+    }
+    if (best) recommendations.push(best);
+  }
+  return recommendations;
+}
+
 export function matchOutfit(groups, products, selection, preferredLook, pinned = new Set(), { seen = new Set(), curatedLooks = [] } = {}) {
   const options = Object.fromEntries(slots.map(slot => {
     const id = selection[slot] ?? null;
@@ -119,9 +166,9 @@ export function matchOutfit(groups, products, selection, preferredLook, pinned =
   const { pairs, complete } = curatedCombinations(groups, products, curatedLooks);
   const pairBonus = (left, right) => pairs.has(`${left.visual}|${right.visual}`) ? .14 : 0;
   const shirtTrouser = options.shirt.map(shirt => options.trousers.map(trousers =>
-    pairScore(shirt, trousers, .24) + pairBonus(shirt, trousers)));
+    outfitPairScore('shirt', shirt, 'trousers', trousers) + pairBonus(shirt, trousers)));
   const jacketTrouser = options.jacket.map(jacket => options.trousers.map(trousers =>
-    pairScore(jacket, trousers, .14, true) * 1.2 + pairBonus(jacket, trousers)));
+    outfitPairScore('jacket', jacket, 'trousers', trousers) + pairBonus(jacket, trousers)));
   const current = outfitSignature(selection);
   const preferred = (slot, item) => item.id && item.id === preferredLook?.[slot] ? .07 : 0;
   const accent = item => Number(item.color?.chroma > .045);
@@ -130,7 +177,7 @@ export function matchOutfit(groups, products, selection, preferredLook, pinned =
   for (const [j, jacket] of options.jacket.entries()) {
     for (const [s, shirt] of options.shirt.entries()) {
       const neutralShirt = shirt.color ? .18 * (1 - Math.min(1, shirt.color.chroma / .05)) : 0;
-      const upper = pairScore(jacket, shirt, .29) + pairBonus(jacket, shirt) +
+      const upper = outfitPairScore('jacket', jacket, 'shirt', shirt) + pairBonus(jacket, shirt) +
         preferred('jacket', jacket) + preferred('shirt', shirt) + neutralShirt;
       const upperAccents = accent(jacket) + accent(shirt);
       for (const [t, trousers] of options.trousers.entries()) {

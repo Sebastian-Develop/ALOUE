@@ -38,6 +38,10 @@
     <div class="dialog-heading"><h2 id="bag-title">Deine Tasche</h2><button type="button" class="icon-button glass" data-close aria-label="Tasche schließen"><svg><use href="#close-icon"/></svg></button></div>
     <div id="bag-items"></div>
     <p class="visually-hidden" id="bag-status" role="status"></p>
+    <section class="bag-recommendations" aria-labelledby="bag-recommendations-title" hidden>
+      <h3 id="bag-recommendations-title">Passt dazu</h3>
+      <ul class="bag-recommendation-list" role="list"></ul>
+    </section>
     <div class="bag-footer" hidden>
       <div class="bag-subtotal" hidden><span>Zwischensumme</span><strong data-subtotal></strong></div>
       <p>Der Checkout öffnet mit dem Shopify-Shop.</p>
@@ -45,5 +49,6 @@
     <a class="action outline bag-browse" href="{{ '/collections/menswear/' | relative_url }}">Weiter einkaufen</a>
   </dialog>
   <script id="shop-catalog" type="application/json">{{ shop.products | jsonify | replace: '<', '\u003c' }}</script>
+  <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
 </body>
 </html>

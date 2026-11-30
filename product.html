@@ -73,7 +73,6 @@ permalink: /products/
     {% include_relative _shop-product-styling.html %}
   </main>
   <script id="shop-product-categories" type="application/json">{{ shop.collections | jsonify | replace: '<', '\u003c' }}</script>
-  <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
-  <script type="module" src="{{ '/product-page.js' | relative_url }}?v=footer-glass"></script>
-  <script type="module" src="{{ '/looks.js' | relative_url }}?v=footer-glass"></script>
+  <script type="module" src="{{ '/product-page.js' | relative_url }}?v=bag-recommendations"></script>
+  <script type="module" src="{{ '/looks.js' | relative_url }}?v=bag-recommendations"></script>
 {% include_relative _shop-end.html %}

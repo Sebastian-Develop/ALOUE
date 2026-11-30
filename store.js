@@ -1,4 +1,5 @@
 import { productUrl } from './product-link.js';
+import { groupOutfitProducts, recommendOutfitComplements } from './outfit-match.js?v=bag-recommendations';
 
 const masthead = document.querySelector('.masthead');
 const bar = masthead.querySelector('.bar');
@@ -47,6 +48,8 @@ const searchResults = document.querySelector('#search-results');
 const bag = document.querySelector('#bag');
 const bagItems = document.querySelector('#bag-items');
 const bagStatus = document.querySelector('#bag-status');
+const bagRecommendations = bag.querySelector('.bag-recommendations');
+const recommendationList = bagRecommendations.querySelector('ul');
 const bagFooter = bag.querySelector('.bag-footer');
 const bagBrowse = bag.querySelector('.bag-browse');
 const bagTrigger = document.querySelector('.bag-trigger');
@@ -54,6 +57,8 @@ const bagCount = bagTrigger.querySelector('[data-bag-count]');
 const bagKey = 'aloue-preview-bag-v1';
 const defaultSizes = ['S', 'M', 'L', 'XL'];
 export const sizesFor = product => product.sizes || defaultSizes;
+const bagOutfitGroups = groupOutfitProducts([...products.values()].filter(product => sizesFor(product).length));
+const curatedLooks = JSON.parse(document.querySelector('#shop-looks').textContent) || [];
 let returnFocus;
 
 function loadBag(fallback = []) {
@@ -93,11 +98,62 @@ function element(tag, text) {
   return node;
 }
 
+function makeRecommendation(product) {
+  const row = document.createElement('li');
+  row.dataset.bagRecommendation = product.id;
+  const photo = document.createElement('img');
+  photo.src = product.photos[0];
+  photo.alt = '';
+  photo.width = 56;
+  photo.height = 74;
+  photo.loading = 'lazy';
+
+  const description = `${product.name} in ${product.tone}`;
+  const details = document.createElement('div');
+  const link = element('a', product.name);
+  link.href = productUrl(product.id);
+  link.setAttribute('aria-label', description);
+  const meta = element('p', hasPrice(product) ? `${product.tone} · ${euros(product.price)}` : product.tone);
+
+  const form = document.createElement('form');
+  const size = document.createElement('select');
+  size.required = true;
+  size.setAttribute('aria-label', `Größe für ${description}`);
+  size.append(new Option('Größe', '', true, true), ...sizesFor(product).map(value => new Option(value, value)));
+  const add = element('button', 'Hinzufügen');
+  add.type = 'submit';
+  add.setAttribute('aria-label', `${description} zur Tasche hinzufügen`);
+  form.append(size, add);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const variant = size.value;
+    if (!addBagItems([{ id: product.id, size: variant }])) return;
+    bagStatus.textContent = `${description}, Größe ${variant}, zur Tasche hinzugefügt.`;
+    const added = [...bagItems.children].find(item => item.dataset.bagProduct === product.id);
+    added?.querySelector('h3').focus();
+  });
+  details.append(link, meta);
+  row.append(photo, details, form);
+  return row;
+}
+
+function renderBagRecommendations() {
+  const suggestions = recommendOutfitComplements(bagOutfitGroups, products, items.map(item => item.id), curatedLooks);
+  bagRecommendations.hidden = !suggestions.length;
+  const current = [...recommendationList.children];
+  if (current.length === suggestions.length && suggestions.every((product, index) =>
+    current[index].dataset.bagRecommendation === product.id)) return;
+
+  const rows = new Map(current.map(row => [row.dataset.bagRecommendation, row]));
+  recommendationList.replaceChildren(...suggestions.map(product => rows.get(product.id) || makeRecommendation(product)));
+}
+
 function renderBag() {
   const count = items.reduce((total, item) => total + item.quantity, 0);
   bagCount.textContent = count;
   bagTrigger.setAttribute('aria-label', `Tasche öffnen, ${count} Artikel`);
   bagFooter.hidden = count === 0;
+  renderBagRecommendations();
 
   if (!count) {
     bagItems.replaceChildren(element('p', 'Deine Tasche ist leer.'));
@@ -111,6 +167,7 @@ function renderBag() {
     const priced = hasPrice(product);
     const price = priced ? product.price * item.quantity : 0;
     const row = document.createElement('div');
+    row.dataset.bagProduct = product.id;
     const variant = `${product.name}, ${product.tone}, Größe ${item.size}`;
     const remove = element('button', 'Entfernen');
     remove.type = 'button';
@@ -159,8 +216,10 @@ function renderBag() {
     details.className = 'bag-line-copy';
     const label = element('p', `${product.tone} · Größe ${item.size}`);
     label.className = 'bag-line-meta';
+    const name = element('h3', product.name);
+    name.tabIndex = -1;
     details.append(
-      element('h3', product.name),
+      name,
       label,
       element('p', priced ? euros(price) : 'Preis folgt'),
       actions,
@@ -423,6 +482,6 @@ export function addBagItems(entries, trigger) {
     else items.push({ id, size, quantity: 1 });
   }
   saveBag();
-  showDialog(bag, trigger);
+  if (!bag.open) showDialog(bag, trigger);
   return true;
 }

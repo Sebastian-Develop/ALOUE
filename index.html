@@ -65,6 +65,5 @@ layout: null
 {% include_relative _shop-outfits.html %}
 
   </main>
-  <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
-  <script type="module" src="{{ '/outfit.js' | relative_url }}?v=match-available"></script>
+  <script type="module" src="{{ '/outfit.js' | relative_url }}?v=bag-recommendations"></script>
 {% include_relative _shop-end.html %}

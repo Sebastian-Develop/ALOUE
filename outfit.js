@@ -1,11 +1,11 @@
-import { matchOutfit, outfitSignature } from './outfit-match.js?v=match-available';
+import { groupOutfitProducts, matchOutfit, outfitSignature } from './outfit-match.js?v=bag-recommendations';
 import { initOutfitSize } from './outfit-size.js?v=size-advice-scroll';
 import { productUrl } from './product-link.js';
 
 const slots = {
-  jacket: { label: 'Jacke oder Weste', categories: ['jacken', 'wendewesten'] },
-  shirt: { label: 'Oberteil', categories: ['t-shirts-longsleeves'] },
-  trousers: { label: 'Hose', categories: ['hosen-shorts'] },
+  jacket: { label: 'Jacke oder Weste' },
+  shirt: { label: 'Oberteil' },
+  trousers: { label: 'Hose' },
 };
 
 const presets = {
@@ -60,10 +60,7 @@ function initOutfitBuilder(root, catalog, curatedLooks) {
     search: normalize(`${product.name} ${product.tone} ${product.id}`),
   }));
   const products = new Map(inventory.map(product => [product.id, product]));
-  const groups = Object.fromEntries(Object.entries(slots).map(([key, { categories }]) => [
-    key,
-    inventory.filter(product => product.collections.some(collection => categories.includes(collection))),
-  ]));
+  const groups = groupOutfitProducts(inventory);
   const modelButtons = [...root.querySelectorAll('[data-outfit-model]')];
   const models = new Map(modelButtons.map(button => [button.dataset.outfitModel, button]));
   const slotButtons = [...root.querySelectorAll('[data-outfit-slot]')];

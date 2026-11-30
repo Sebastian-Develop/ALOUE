@@ -1,4 +1,4 @@
-import { addBagItems, euros, hasPrice, products, sizesFor } from './store.js?v=footer-glass';
+import { addBagItems, euros, hasPrice, products, sizesFor } from './store.js?v=bag-recommendations';
 import { productUrl } from './product-link.js';
 
 function makeGallery(page, product) {

@@ -348,10 +348,28 @@ dialog input, dialog select { width: 100%; min-height: 44px; padding: .6rem .85r
 .bag-quantity button:disabled { opacity: .35; cursor: default; }
 .bag-quantity span { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
 .bag-remove { border: 0; background: none; min-height: 44px; padding: .2rem 0; color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: .2em; }
+.bag-recommendations { margin-top: .5rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.bag-recommendations h3 { margin: 0 0 .55rem; font-size: .95rem; }
+.bag-recommendation-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.bag-recommendation-list li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: .15rem .65rem; padding: .65rem; background: #ebe6dd; border-radius: 10px; }
+.bag-recommendation-list img { grid-row: span 2; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 5px; background: #fff; }
+.bag-recommendation-list a { display: inline-block; font-size: .85rem; font-weight: 600; line-height: 1.35; text-underline-offset: .18rem; }
+.bag-recommendation-list a:hover { text-decoration: underline; }
+.bag-recommendation-list p { margin: .12rem 0 .35rem; color: var(--muted); font-size: .78rem; }
+.bag-recommendation-list form { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
+.bag-recommendation-list select { min-width: 0; padding: .4rem .25rem; font-size: .85rem; }
+.bag-recommendation-list button { min-height: 44px; padding: .35rem .65rem; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: .8rem; font-weight: 600; }
+.bag-recommendation-list button:hover { background: #473b31; }
 .bag-footer { margin-top: .75rem; }
 .bag-footer > div { display: flex; justify-content: space-between; }
 .bag-footer > p { color: var(--muted); margin: .9rem 0 0; font-size: .875rem; }
 .bag-browse { margin-top: 1rem; }
+
+@media (max-width: 360px) {
+  .bag-recommendation-list li { row-gap: .55rem; }
+  .bag-recommendation-list img { grid-row: auto; }
+  .bag-recommendation-list form { grid-column: 1 / -1; }
+}
 
 @media (max-width: 760px) {
   dialog {
