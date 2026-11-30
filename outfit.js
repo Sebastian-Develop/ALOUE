@@ -1,4 +1,4 @@
-import { matchOutfit, outfitSignature } from './outfit-match.js?v=better-looks';
+import { matchOutfit, outfitSignature } from './outfit-match.js?v=match-available';
 import { initOutfitSize } from './outfit-size.js?v=size-advice-scroll';
 import { productUrl } from './product-link.js';
 
@@ -113,9 +113,10 @@ function initOutfitBuilder(root, catalog, curatedLooks) {
   }
 
   function canRecommend() {
+    const current = outfitSignature(state.items);
     return Object.keys(slots).some(slot => !state.pinned.has(slot)
       && (slot !== 'jacket' || state.items.jacket !== null)
-      && groups[slot].some(product => product.id !== state.items[slot]));
+      && groups[slot].some(({ id }) => outfitSignature({ ...state.items, [slot]: id }) !== current));
   }
 
   function renderMatch() {
@@ -126,7 +127,8 @@ function initOutfitBuilder(root, catalog, curatedLooks) {
       : state.seenLooks.size ? 'Weiterer Vorschlag' : 'Passend kombinieren';
     matchNote.textContent = state.matchMessage || (!available && state.pinned.size
       ? 'Gib ein Teil frei, um neue Vorschläge zu sehen.'
-      : state.pinned.size ? 'Deine fest gewählten Teile bleiben im Look.' : '');
+      : state.pinned.size === 1 ? 'Das fest gewählte Teil bleibt im Look.'
+      : state.pinned.size > 1 ? 'Deine fest gewählten Teile bleiben im Look.' : '');
     matchNote.hidden = !matchNote.textContent;
   }
 
@@ -328,14 +330,20 @@ function initOutfitBuilder(root, catalog, curatedLooks) {
 
   function chooseItem(slot, id) {
     const revealsJacket = slot === 'jacket' && id && !state.showJacket;
-    if (state.items[slot] === id && (!id || state.pinned.has(slot)) && !revealsJacket) return;
+    const latestPin = [...state.pinned].at(-1);
+    if (state.items[slot] === id && (!id || latestPin === slot) && !revealsJacket) return;
     resetSuggestions();
     state.items[slot] = id;
+    state.pinned.delete(slot);
     if (id) {
       state.pinned.add(slot);
       if (slot === 'jacket') state.showJacket = true;
-    } else {
-      state.pinned.delete(slot);
+    }
+    if (state.pinned.size > 1 && !canRecommend()) {
+      // When every alternative is locked, keep the latest choice and match around it.
+      const newest = [...state.pinned].at(-1);
+      state.pinned.clear();
+      state.pinned.add(newest);
     }
     const product = selected(slot);
     commitOutfit(product ? `${product.name} in ${product.tone} ausgewählt.` : 'Jacke oder Weste aus dem Look entfernt.');
@@ -358,7 +366,7 @@ function initOutfitBuilder(root, catalog, curatedLooks) {
 
     state.seenLooks.add(outfitSignature(previous));
     state.items = next;
-    if (next.jacket && next.jacket !== previous.jacket) state.showJacket = true;
+    if (next.jacket) state.showJacket = true;
     const changed = Object.entries(slots).filter(([slot]) => previous[slot] !== next[slot]).map(([, { label }]) => label);
     state.matchMessage = `Neue Auswahl für ${new Intl.ListFormat('de').format(changed)}.`;
     commitOutfit(state.matchMessage);

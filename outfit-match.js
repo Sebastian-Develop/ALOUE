@@ -108,7 +108,10 @@ export function matchOutfit(groups, products, selection, preferredLook, pinned =
     const keep = pinned.has(slot) || (slot === 'jacket' && selection.jacket === null);
     const candidates = groups[slot] || [];
     if (keep || !candidates.length) return [slot, [piece(slot, id, products.get(id))]];
-    const ranked = candidates.map(product => piece(slot, product.id, product));
+    const currentVisual = visualId(slot, id);
+    const ranked = candidates
+      .filter(product => product.id === id || visualId(slot, product.id) !== currentVisual)
+      .map(product => piece(slot, product.id, product));
     ranked.sort((left, right) => left.id.localeCompare(right.id, 'en'));
     return [slot, ranked];
   }));
