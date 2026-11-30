@@ -8,6 +8,9 @@ if (section && data && id) {
   if (product) {
     const { mountModelPreviews, productStyling } = await import('./catalog-styling.js?v=aloue-looks');
     const styling = productStyling(product, catalog);
-    if (styling) mountModelPreviews(section, styling.outfit, styling.slot);
+    if (styling) {
+      mountModelPreviews(section, styling.outfit, styling.slot);
+      if (location.hash === `#${section.id}`) section.scrollIntoView({ block: 'start' });
+    }
   }
 }
