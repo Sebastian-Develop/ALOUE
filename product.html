@@ -74,6 +74,6 @@ permalink: /products/
   </main>
   <script id="shop-product-categories" type="application/json">{{ shop.collections | jsonify | replace: '<', '\u003c' }}</script>
   <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
-  <script type="module" src="{{ '/product-page.js' | relative_url }}?v=product-pages"></script>
-  <script type="module" src="{{ '/looks.js' | relative_url }}?v=inline-looks"></script>
+  <script type="module" src="{{ '/product-page.js' | relative_url }}?v=footer-glass"></script>
+  <script type="module" src="{{ '/looks.js' | relative_url }}?v=footer-glass"></script>
 {% include_relative _shop-end.html %}

@@ -43,7 +43,7 @@ function drawDisplacementMap(context, width, height) {
   context.putImageData(image, 0, 0);
 }
 
-async function attachWorkerRefraction(bar) {
+async function attachWorkerRefraction(bar, shareWorkerScene) {
   if (!('transferControlToOffscreen' in HTMLCanvasElement.prototype)) {
     return attachSceneRefraction(bar, rimDisplacement);
   }
@@ -89,7 +89,10 @@ async function attachWorkerRefraction(bar) {
     scene = createGlassScene({ root: document.body, appearance: 'light', adaptive: false });
     scene.addSurface(surface, { material: 'clear', radius: 'capsule', smoothing: 0, bleed: 1 });
     if (scene.error) useFallback();
-    else bar.dataset.refraction = 'worker';
+    else {
+      bar.dataset.refraction = 'worker';
+      shareWorkerScene?.(scene);
+    }
   } catch {
     useFallback();
   }
@@ -99,12 +102,12 @@ async function attachWorkerRefraction(bar) {
   };
 }
 
-export async function attachNavRefraction(bar) {
+export async function attachNavRefraction(bar, shareWorkerScene) {
   // SVG filters on a live CSS backdrop are supported in Chromium.
   const chromium = navigator.userAgentData?.brands.some(({ brand }) => brand === 'Chromium') ??
     (/\bChrome\//.test(navigator.userAgent) && !/\bCriOS\//.test(navigator.userAgent));
   if (!chromium || !CSS.supports('backdrop-filter', `url(#${filterId})`)) {
-    return attachWorkerRefraction(bar);
+    return attachWorkerRefraction(bar, shareWorkerScene);
   }
 
   const canvas = document.createElement('canvas');

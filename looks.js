@@ -1,4 +1,4 @@
-import { addBagItems, euros, hasPrice, products, sizesFor } from './store.js?v=product-pages';
+import { addBagItems, euros, hasPrice, products, sizesFor } from './store.js?v=footer-glass';
 
 function matchingLooks(catalog, product) {
   const matches = [];
