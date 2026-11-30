@@ -3,6 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if page.path == 'index.html' %}
+  <script>
+    (() => {
+      function clearStudioCloseFragment() {
+        if (location.hash === '#styling-open') {
+          history.replaceState(history.state, '', location.pathname + location.search);
+        }
+      }
+
+      clearStudioCloseFragment();
+      // The close link can scroll and restore focus before its temporary fragment is removed.
+      window.addEventListener('hashchange', clearStudioCloseFragment);
+
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (location.hash || navigation?.type === 'back_forward' || !('scrollRestoration' in history)) return;
+
+      const originalRestoration = history.scrollRestoration;
+      const interaction = new AbortController();
+      history.scrollRestoration = 'manual';
+      for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+        window.addEventListener(type, () => interaction.abort(), { passive: true, signal: interaction.signal });
+      }
+      function restoreHistoryScrolling() {
+        history.scrollRestoration = originalRestoration;
+        interaction.abort();
+        window.removeEventListener('pagehide', restoreHistoryScrolling);
+      }
+      window.addEventListener('pagehide', restoreHistoryScrolling, { once: true });
+      window.addEventListener('pageshow', () => {
+        requestAnimationFrame(() => {
+          if (!interaction.signal.aborted && !location.hash) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+          restoreHistoryScrolling();
+        });
+      }, { once: true });
+    })();
+  </script>
+  {% endif %}
   <meta name="theme-color" content="#f5f2eb">
   <meta name="description" content="{{ shop_description | escape }}">
   <title>{{ shop_title | escape }}</title>
