@@ -1,0 +1,109 @@
+  <canvas id="shop-intro" aria-hidden="true" data-lg-ignore hidden
+    style="position:fixed;inset:0;z-index:20;width:100%;height:100%;touch-action:none"></canvas>
+  <script>
+    (() => {
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (motion.matches || document.hidden || (navigation && navigation.type !== 'navigate')) return;
+
+      const shopPath = {{ '/' | relative_url | jsonify }};
+      const referrer = document.referrer && new URL(document.referrer);
+      if (referrer && referrer.origin === location.origin &&
+          (referrer.pathname.startsWith(shopPath) || referrer.pathname === shopPath.slice(0, -1))) return;
+
+      try {
+        const key = `aloue:intro:${shopPath}`;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch {
+        // Same-shop referrers still bypass the intro when storage is blocked.
+      }
+
+      const canvas = document.querySelector('#shop-intro');
+      const context = canvas.getContext('2d');
+      if (!context) return;
+
+      const logo = new Image();
+      const listeners = new AbortController();
+      const options = { signal: listeners.signal };
+      const paper = getComputedStyle(canvas).getPropertyValue('--paper').trim() || '#f5f2eb';
+      // Center and inner radii of the O in the 640 × 166 wordmark.
+      const letter = { x: 321.25, y: 95.5, rx: 43.4, ry: 53.6 };
+      const limit = value => Math.max(0, Math.min(1, value));
+      const duration = 2000;
+      const startedAt = performance.now();
+      const deadline = setTimeout(finish, duration);
+      let frame;
+      let width, height, logoScale, finalZoom;
+      let stillFrame = false;
+
+      function finish() {
+        cancelAnimationFrame(frame);
+        clearTimeout(deadline);
+        listeners.abort();
+        canvas.remove();
+      }
+
+      function resize() {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        if (!width || !height) return finish();
+        const density = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2400000 / (width * height)));
+        canvas.width = Math.ceil(width * density);
+        canvas.height = Math.ceil(height * density);
+        context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        logoScale = Math.min(width * .68, height * 1.65, 392) / 640;
+        finalZoom = 1.05 * Math.hypot(width / (2 * letter.rx), height / (2 * letter.ry)) / logoScale;
+        stillFrame = false;
+      }
+
+      function paint(elapsed, logoReady) {
+        const fade = 1 - (1 - limit(elapsed / 340)) ** 3;
+        const travel = limit((elapsed - 760) / (duration - 800));
+        const zoom = finalZoom ** (travel ** 1.28);
+        const scale = logoScale * (.96 + .04 * fade) * zoom;
+        const opening = limit((elapsed - 1090) / 175);
+        const x = width / 2;
+        const y = height / 2;
+
+        context.clearRect(0, 0, width, height);
+        context.fillStyle = paper;
+        context.beginPath();
+        context.rect(0, 0, width, height);
+        if (opening) context.ellipse(x, y, letter.rx * scale * opening, letter.ry * scale * opening, 0, 0, 2 * Math.PI);
+        context.fill('evenodd');
+
+        if (logoReady) {
+          context.globalAlpha = fade;
+          context.drawImage(logo, x - letter.x * scale, y - letter.y * scale,
+            logo.naturalWidth * scale, logo.naturalHeight * scale);
+          context.globalAlpha = 1;
+        }
+      }
+
+      function animate(now) {
+        const elapsed = now - startedAt;
+        const ready = logo.complete && logo.naturalWidth > 0;
+        if (elapsed >= duration || (!ready && elapsed > 550)) return finish();
+        if (!stillFrame || elapsed >= 760) paint(elapsed, ready);
+        stillFrame = ready && elapsed >= 340 && elapsed < 760;
+        frame = requestAnimationFrame(animate);
+      }
+
+      canvas.addEventListener('click', finish, options);
+      window.addEventListener('keydown', finish, options);
+      window.addEventListener('pagehide', finish, options);
+      window.addEventListener('resize', resize, options);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); }, options);
+      motion.addEventListener('change', finish, options);
+      logo.addEventListener('error', finish, options);
+      logo.src = {{ '/wordmark.png' | relative_url | jsonify }};
+
+      canvas.hidden = false;
+      resize();
+      if (canvas.isConnected) {
+        paint(0, false);
+        frame = requestAnimationFrame(animate);
+      }
+    })();
+  </script>
