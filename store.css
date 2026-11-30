@@ -417,6 +417,8 @@ dialog input, dialog select { width: 100%; min-height: 44px; padding: .6rem .85r
 @media (max-width: 700px) {
   .desktop-nav, .menswear-menu { display: none; }
   .menu-trigger { display: inline-flex; justify-self: start; }
+  .footer-credit { color: #aa9b8b; font-size: .66rem; }
+  .footer-credit strong { color: inherit; font-weight: 500; }
 }
 @media (max-width: 520px) {
   .masthead { height: 57px; }
