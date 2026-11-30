@@ -1,0 +1,13 @@
+    <section id="produkt-styling" class="catalog-styling container" data-product-styling aria-labelledby="product-styling-title" hidden>
+      <header class="catalog-styling-heading">
+        <h2 id="product-styling-title">Am Model</h2>
+        <p>Styling-Vorschau mit den beiden ALOUÉ-Models.</p>
+      </header>
+      <div class="catalog-styling-grid">
+        <figure data-style-model="espresso"><div><canvas role="img" hidden></canvas></div><figcaption>Model 1</figcaption></figure>
+        <figure data-style-model="kit"><div><canvas role="img" hidden></canvas></div><figcaption>Model 2</figcaption></figure>
+      </div>
+      <p class="catalog-styling-status" data-style-status role="status">Stylingbilder werden geladen …</p>
+    </section>
+    <link rel="stylesheet" href="{{ '/catalog-styling.css' | relative_url }}?v=aloue-looks">
+    <script type="module" src="{{ '/product-styling.js' | relative_url }}?v=aloue-looks"></script>

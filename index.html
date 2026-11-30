@@ -5,6 +5,7 @@ layout: null
 {% assign products = shop.products | where: 'featured', true | slice: 0, 3 %}
 {% assign shop_title = 'ALOUÉ | Kollektion 01' %}
 {% assign shop_description = 'Entdecke die erste Menswear-Kollektion von ALOUÉ mit Jacken, Baumwollshirts und Travelhosen.' %}
+{% assign shop_looks_layout = true %}
 {% include_relative _shop-head.html %}
 {% include_relative _shop-header.html %}
   <main id="hauptinhalt" tabindex="-1">
@@ -28,6 +29,15 @@ layout: null
       <div class="home-shop-nav" id="menswear">
 {% include_relative _shop-category-bar.html %}
       </div>
+    </section>
+
+    <section class="home-looks container" aria-labelledby="home-looks-title">
+      <div class="collection-header">
+        <h2 id="home-looks-title">Komplettlooks.</h2>
+        <a class="shop-all" href="{{ '/looks/' | relative_url }}">Alle Looks <span aria-hidden="true">→</span></a>
+      </div>
+      {% assign displayed_looks = shop.looks | slice: 0, 4 %}
+{% include_relative _shop-look-cards.html %}
     </section>
 
     {% if shop.films.size > 0 %}
@@ -65,5 +75,5 @@ layout: null
 {% include_relative _shop-outfits.html %}
 
   </main>
-  <script type="module" src="{{ '/outfit.js' | relative_url }}?v=size-advice-scroll"></script>
+  <script type="module" src="{{ '/outfit.js' | relative_url }}?v=product-pages"></script>
 {% include_relative _shop-end.html %}

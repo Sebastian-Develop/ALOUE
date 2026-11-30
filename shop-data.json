@@ -61,6 +61,47 @@ collections:
     title: Sommer-Sets
     menu_label: Sommer-Sets
     description: Aufeinander abgestimmte Stücke für den Sommer.
+looks:
+  - id: oliv-kit
+    name: Oliv & Kit
+    image: look-oliv-kit.jpg
+    description: Olivfarbene Wendeweste und Travelhose mit einem hellen Baumwollshirt in Kit.
+    items: [men-gilet-reversible-olive-kit, men-cotton-t-shirt-kit, men-trousers-l32-olive]
+  - id: falcon-espresso
+    name: Falcon & Espresso
+    image: look-falcon-espresso.jpg
+    description: Wendeweste und Travelhose in Falcon mit einem Baumwollshirt in Espresso.
+    items: [men-gilet-reversible-falcon-espresso, men-cotton-t-shirt-espresso, men-trousers-l32-falcon]
+  - id: bordeaux-falcon
+    name: Bordeaux & Falcon
+    image: look-bordeaux-falcon.jpg
+    description: Wendeweste und Travelhose in Bordeaux mit einem Longsleeve in Falcon.
+    items: [men-gilet-reversible-burgundy-falcon, men-cotton-shirt-long-sleeves-falcon, men-trousers-l32-burgundy]
+  - id: cloud-blue
+    name: Cloud Blue
+    image: look-cloud-blue.jpg
+    description: Die Wendejacke in Cloud Blue und Kit mit der passenden Cloud Blue Travelhose.
+    items: [men-jacket-reversible-cloud-blue-kit, men-trousers-l32-cloud-blue]
+  - id: espresso-falcon-longsleeve
+    name: Espresso mit Longsleeve
+    image: look-espresso-falcon-longsleeve.jpg
+    description: Eine Wendeweste in Falcon und Espresso mit Falcon-Longsleeve und Espresso-Travelhose.
+    items: [men-gilet-reversible-falcon-espresso, men-cotton-shirt-long-sleeves-falcon, men-trousers-l32-espresso]
+  - id: espresso-zweiteiler
+    name: Espresso Zweiteiler
+    image: look-espresso-zweiteiler.jpg
+    description: Wendbare Traveljacke in Falcon und Espresso mit Travelhose in Espresso.
+    items: [men-jacket-reversible-falcon-espresso, men-trousers-l32-espresso]
+  - id: oliv-zweiteiler
+    name: Oliv Zweiteiler
+    image: look-oliv-zweiteiler.jpg
+    description: Olivfarbene Travelhose und Wendejacke mit einer zweiten Seite in Kit.
+    items: [men-jacket-reversible-olive-kit, men-trousers-l32-olive]
+  - id: falcon-zweiteiler
+    name: Falcon Zweiteiler
+    image: look-falcon-zweiteiler.jpg
+    description: Wendejacke in Falcon und Espresso mit der Travelhose in Falcon.
+    items: [men-jacket-reversible-falcon-espresso, men-trousers-l32-falcon]
 products:
   - id: "wool-blend-jacket-dark-blue"
     collections: ["jacken"]
@@ -107,7 +148,7 @@ products:
     description: "Eine Weste in zwei Farben, die sich beidseitig tragen lässt. Der elastische Travelstoff ist atmungsaktiv, schnelltrocknend und knitterarm. Zwei Einschubtaschen und ein Metallreißverschluss ergänzen den geraden Schnitt."
     material: "84 % Polyamid, 16 % Elasthan"
     fit: "Regular Fit"
-    gallery: ["produkt-men-gilet-reversible-falcon-espresso-ansicht-2.jpg", "produkt-men-gilet-reversible-falcon-espresso-ansicht-3.jpg", "produkt-men-gilet-reversible-falcon-espresso-ansicht-4.jpg", "produkt-men-gilet-reversible-falcon-espresso-ansicht-5.jpg", "produkt-men-gilet-reversible-falcon-espresso-ansicht-6.jpg"]
+    gallery: ["produkt-men-gilet-reversible-falcon-espresso-ansicht-3.jpg", "produkt-men-gilet-reversible-falcon-espresso-ansicht-4.jpg", "produkt-men-gilet-reversible-falcon-espresso-ansicht-5.jpg"]
   - id: "men-gilet-reversible-teal-blue-falcon"
     collections: ["wendewesten"]
     name: "Wendeweste aus Travelstoff"
@@ -119,7 +160,7 @@ products:
     description: "Eine Weste in zwei Farben, die sich beidseitig tragen lässt. Der elastische Travelstoff ist atmungsaktiv, schnelltrocknend und knitterarm. Zwei Einschubtaschen und ein Metallreißverschluss ergänzen den geraden Schnitt."
     material: "84 % Polyamid, 16 % Elasthan"
     fit: "Regular Fit"
-    gallery: ["produkt-men-gilet-reversible-teal-blue-falcon-ansicht-2.jpg", "produkt-men-gilet-reversible-teal-blue-falcon-ansicht-3.jpg", "produkt-men-gilet-reversible-teal-blue-falcon-ansicht-4.jpg", "produkt-men-gilet-reversible-teal-blue-falcon-ansicht-5.jpg"]
+    gallery: ["produkt-men-gilet-reversible-teal-blue-falcon-ansicht-3.jpg", "produkt-men-gilet-reversible-teal-blue-falcon-ansicht-4.jpg", "produkt-men-gilet-reversible-teal-blue-falcon-ansicht-5.jpg"]
   - id: "men-gilet-reversible-black-grey"
     collections: ["wendewesten"]
     name: "Wendeweste aus Travelstoff"
@@ -179,7 +220,7 @@ products:
     description: "Zwei tragbare Farbseiten und elastische Ärmelabschlüsse machen diese Jacke vielseitig. Der atmungsaktive Stretchstoff trocknet schnell und knittert wenig. Vorn befinden sich zwei Einschubtaschen und ein Metallreißverschluss."
     material: "84 % Polyamid, 16 % Elasthan"
     fit: "Regular Fit"
-    gallery: ["produkt-men-jacket-reversible-cloud-blue-kit-ansicht-2.jpg", "produkt-men-jacket-reversible-cloud-blue-kit-ansicht-3.jpg", "produkt-men-jacket-reversible-cloud-blue-kit-ansicht-4.jpg", "produkt-men-jacket-reversible-cloud-blue-kit-ansicht-5.jpg"]
+    gallery: ["produkt-men-jacket-reversible-cloud-blue-kit-ansicht-2.jpg", "produkt-men-jacket-reversible-cloud-blue-kit-ansicht-4.jpg", "produkt-men-jacket-reversible-cloud-blue-kit-ansicht-5.jpg"]
   - id: "men-jacket-reversible-falcon-espresso"
     collections: ["wendejacken", "jacken"]
     name: "Wendejacke aus Travelstoff"
@@ -191,7 +232,7 @@ products:
     description: "Zwei tragbare Farbseiten und elastische Ärmelabschlüsse machen diese Jacke vielseitig. Der atmungsaktive Stretchstoff trocknet schnell und knittert wenig. Vorn befinden sich zwei Einschubtaschen und ein Metallreißverschluss."
     material: "84 % Polyamid, 16 % Elasthan"
     fit: "Regular Fit"
-    gallery: ["produkt-men-jacket-reversible-falcon-espresso-ansicht-2.jpg", "produkt-men-jacket-reversible-falcon-espresso-ansicht-3.jpg", "produkt-men-jacket-reversible-falcon-espresso-ansicht-4.jpg", "produkt-men-jacket-reversible-falcon-espresso-ansicht-5.jpg"]
+    gallery: ["produkt-men-jacket-reversible-falcon-espresso-ansicht-3.jpg", "produkt-men-jacket-reversible-falcon-espresso-ansicht-4.jpg", "produkt-men-jacket-reversible-falcon-espresso-ansicht-5.jpg"]
   - id: "men-jacket-reversible-beige-kit"
     collections: ["wendejacken", "jacken"]
     name: "Wendejacke aus Travelstoff"
@@ -203,7 +244,7 @@ products:
     description: "Zwei tragbare Farbseiten und elastische Ärmelabschlüsse machen diese Jacke vielseitig. Der atmungsaktive Stretchstoff trocknet schnell und knittert wenig. Vorn befinden sich zwei Einschubtaschen und ein Metallreißverschluss."
     material: "84 % Polyamid, 16 % Elasthan"
     fit: "Regular Fit"
-    gallery: ["produkt-men-jacket-reversible-beige-kit-ansicht-2.jpg", "produkt-men-jacket-reversible-beige-kit-ansicht-3.jpg", "produkt-men-jacket-reversible-beige-kit-ansicht-4.jpg", "produkt-men-jacket-reversible-beige-kit-ansicht-5.jpg", "produkt-men-jacket-reversible-beige-kit-ansicht-6.jpg"]
+    gallery: ["produkt-men-jacket-reversible-beige-kit-ansicht-3.jpg", "produkt-men-jacket-reversible-beige-kit-ansicht-5.jpg", "produkt-men-jacket-reversible-beige-kit-ansicht-6.jpg"]
   - id: "men-jacket-reversible-olive-kit"
     collections: ["wendejacken", "jacken"]
     name: "Wendejacke aus Travelstoff"
@@ -227,7 +268,7 @@ products:
     description: "Zwei tragbare Farbseiten und elastische Ärmelabschlüsse machen diese Jacke vielseitig. Der atmungsaktive Stretchstoff trocknet schnell und knittert wenig. Vorn befinden sich zwei Einschubtaschen und ein Metallreißverschluss."
     material: "84 % Polyamid, 16 % Elasthan"
     fit: "Regular Fit"
-    gallery: ["produkt-men-jacket-reversible-teal-blue-falcon-ansicht-2.jpg", "produkt-men-jacket-reversible-teal-blue-falcon-ansicht-3.jpg", "produkt-men-jacket-reversible-teal-blue-falcon-ansicht-4.jpg", "produkt-men-jacket-reversible-teal-blue-falcon-ansicht-5.jpg"]
+    gallery: ["produkt-men-jacket-reversible-teal-blue-falcon-ansicht-3.jpg", "produkt-men-jacket-reversible-teal-blue-falcon-ansicht-4.jpg", "produkt-men-jacket-reversible-teal-blue-falcon-ansicht-5.jpg"]
   - id: "men-parka-jacket-dark-blue"
     collections: ["kapuzenjacken", "jacken"]
     name: "Parka mit versteckter Kapuze"

@@ -1,0 +1,14 @@
+      <ul class="look-grid" role="list">
+        {% for look in displayed_looks %}
+          <li>
+            <a class="look-card" href="{{ '/looks/' | relative_url }}?set={{ look.id | uri_escape }}">
+              {% assign image = look.image | prepend: '/' %}
+              <img class="look-card-photo" src="{{ image | relative_url }}" width="1500" height="1000" alt="" loading="lazy" decoding="async">
+              <div class="look-card-caption">
+                <h3>{{ look.name | escape }}</h3>
+                <span>{{ look.items.size }} Teile <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>

@@ -8,3 +8,6 @@
       </li>
     {% endif %}
   {% endfor %}
+  {% unless category_shortcuts %}
+  <li><a href="{{ '/looks/' | relative_url }}" data-collection-link{% if page.url == '/looks/' %} aria-current="page"{% endif %}>Komplettlooks</a></li>
+  {% endunless %}

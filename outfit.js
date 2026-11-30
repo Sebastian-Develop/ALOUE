@@ -1,5 +1,6 @@
 import { matchOutfit } from './outfit-match.js?v=look-refine';
 import { initOutfitSize } from './outfit-size.js?v=size-advice-scroll';
+import { productUrl } from './product-link.js';
 
 const slots = {
   jacket: { label: 'Jacke oder Weste', categories: ['jacken', 'wendewesten'] },
@@ -190,11 +191,10 @@ function initOutfitBuilder(root, catalog) {
         }
         variant.append(empty);
       } else {
-        const button = element('button', 'outfit-selected-item', product.name);
-        button.type = 'button';
-        button.dataset.product = product.id;
-        button.append(element('small', '', product.tone));
-        variant.append(button);
+        const link = element('a', 'outfit-selected-item', product.name);
+        link.href = productUrl(product.id);
+        link.append(element('small', '', product.tone));
+        variant.append(link);
         if (slot === 'jacket') {
           const remove = element('button', 'outfit-remove');
           remove.type = 'button';

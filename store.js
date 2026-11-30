@@ -1,3 +1,5 @@
+import { productUrl } from './product-link.js';
+
 const masthead = document.querySelector('.masthead');
 const bar = masthead.querySelector('.bar');
 
@@ -31,25 +33,17 @@ import('./nav-refraction.js?v=collections').then(async ({ attachNavRefraction })
 });
 
 const catalog = JSON.parse(document.querySelector('#shop-catalog').textContent);
-const products = new Map(catalog.map(product => [product.id, {
+export const products = new Map(catalog.map(product => [product.id, {
   ...product,
   photos: [product.image, ...(product.gallery || [])].map(image => new URL(image, import.meta.url).href),
 }]));
 const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-const euros = cents => money.format(cents / 100);
-const hasPrice = product => Number.isSafeInteger(product.price) && product.price >= 0;
+export const euros = cents => money.format(cents / 100);
+export const hasPrice = product => Number.isSafeInteger(product.price) && product.price >= 0;
 const search = document.querySelector('#search');
 const searchField = document.querySelector('#search-field');
 const searchStatus = document.querySelector('#search-status');
 const searchResults = document.querySelector('#search-results');
-const productDialog = document.querySelector('#product');
-const productClose = productDialog.querySelector('.detail-close');
-const productContent = productDialog.querySelector('.product-detail');
-const productForm = document.querySelector('#product-form');
-const productSize = productForm.querySelector('select');
-const detailImage = productDialog.querySelector('.detail-image');
-const detailGallery = productDialog.querySelector('.detail-gallery');
-const photoCount = productDialog.querySelector('[data-photo-count]');
 const bag = document.querySelector('#bag');
 const bagItems = document.querySelector('#bag-items');
 const bagStatus = document.querySelector('#bag-status');
@@ -59,9 +53,7 @@ const bagTrigger = document.querySelector('.bag-trigger');
 const bagCount = bagTrigger.querySelector('[data-bag-count]');
 const bagKey = 'aloue-preview-bag-v1';
 const defaultSizes = ['S', 'M', 'L', 'XL'];
-const sizesFor = product => product.sizes || defaultSizes;
-let activeProduct;
-let activePhoto = 0;
+export const sizesFor = product => product.sizes || defaultSizes;
 let returnFocus;
 
 function loadBag(fallback = []) {
@@ -224,52 +216,6 @@ for (const dialog of document.querySelectorAll('dialog')) {
   });
 }
 
-function showProductPhoto(product) {
-  detailImage.src = product.photos[activePhoto];
-  detailImage.alt = product.alt;
-  if (detailGallery) {
-    detailGallery.hidden = product.photos.length < 2;
-    photoCount.textContent = `Bild ${activePhoto + 1} von ${product.photos.length}`;
-  }
-}
-
-for (const button of productDialog.querySelectorAll('[data-photo-step]')) {
-  button.addEventListener('click', () => {
-    const product = products.get(activeProduct);
-    const count = product.photos.length;
-    activePhoto = (activePhoto + Number(button.dataset.photoStep) + count) % count;
-    showProductPhoto(product);
-  });
-}
-
-function showProduct(id, trigger) {
-  const product = products.get(id);
-  if (!product) return;
-  activeProduct = id;
-  activePhoto = 0;
-  productDialog.querySelector('h2').textContent = product.name;
-  productDialog.querySelector('.detail-summary').textContent =
-    `${product.tone} · ${hasPrice(product) ? euros(product.price) : 'Preis folgt'}`;
-  for (const [selector, value] of [
-    ['.detail-description', product.description],
-    ['[data-product-material]', product.material],
-    ['[data-product-fit]', product.fit],
-  ]) {
-    const field = productDialog.querySelector(selector);
-    if (field) field.textContent = value || '';
-  }
-  showProductPhoto(product);
-  productSize.replaceChildren(
-    new Option('Größe wählen', ''),
-    ...sizesFor(product).map(size => new Option(size, size)),
-  );
-  productForm.reset();
-  showDialog(productDialog, trigger);
-  productContent.scrollTop = 0;
-  productDialog.scrollTop = 0;
-  productClose.focus({ preventScroll: true });
-}
-
 const searchCategories = [
   [/^wool-blend-jacket-/, 'jacke jacken jacket jackets blouson wolloptik wool look'],
   [/^men-gilet-reversible-/, 'weste westen wendewesten vest vests gilet gilets bodywarmer wendbar reversible travelstoff'],
@@ -361,10 +307,10 @@ function renderSearch() {
   else searchStatus.textContent = matches.length === 1 ? '1 Produkt gefunden' : `${matches.length} Produkte gefunden`;
 
   searchResults.replaceChildren(...matches.map(({ id, product }) => {
-    const button = element('button');
-    button.type = 'button';
-    button.className = 'search-result';
-    button.dataset.searchProduct = id;
+    const link = element('a');
+    link.href = productUrl(id);
+    link.className = 'search-result';
+    link.dataset.searchProduct = id;
     const photo = element('img');
     photo.className = 'search-result-photo';
     photo.src = product.photos[0];
@@ -376,36 +322,35 @@ function renderSearch() {
     const label = element('span', product.name);
     label.className = 'search-result-label';
     label.append(element('small', product.tone));
-    button.append(photo, label);
-    if (hasPrice(product)) button.append(element('span', euros(product.price)));
-    return button;
+    link.append(photo, label);
+    if (hasPrice(product)) link.append(element('span', euros(product.price)));
+    return link;
   }));
 }
 searchField.addEventListener('input', renderSearch);
 searchResults.addEventListener('click', event => {
-  const button = event.target.closest('[data-search-product]');
-  if (button) showProduct(button.dataset.searchProduct);
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (event.target.closest('[data-search-product]')) search.close();
 });
 search.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
   const atField = event.target === searchField;
-  const buttons = [...searchResults.querySelectorAll('[data-search-product]')];
-  const index = buttons.indexOf(event.target);
-  if (!buttons.length || (!atField && index < 0)) return;
+  const links = [...searchResults.querySelectorAll('[data-search-product]')];
+  const index = links.indexOf(event.target);
+  if (!links.length || (!atField && index < 0)) return;
   if (atField && event.key === 'Enter') {
     event.preventDefault();
-    buttons[0].click();
+    links[0].click();
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
-    const next = event.key === 'ArrowDown' ? index + 1 : (atField ? buttons.length - 1 : index - 1);
-    (buttons[next] || searchField).focus();
+    const next = event.key === 'ArrowDown' ? index + 1 : (atField ? links.length - 1 : index - 1);
+    (links[next] || searchField).focus();
   }
 });
 
 document.addEventListener('click', event => {
   const open = event.target.closest('[data-open]');
   const close = event.target.closest('[data-close]');
-  const product = event.target.closest('[data-product]');
 
   if (open) {
     const dialog = document.getElementById(open.dataset.open);
@@ -417,7 +362,6 @@ document.addEventListener('click', event => {
     }
   }
   if (close) close.closest('dialog').close();
-  if (product) showProduct(product.dataset.product, product);
 });
 
 const menswearTrigger = document.querySelector('.menswear-trigger');
@@ -466,18 +410,19 @@ if (document.body.hasAttribute('data-shop-home')) {
   followLegacyCategory();
 }
 
-productForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const size = productSize.value;
-  const product = products.get(activeProduct);
-  if (!product || !sizesFor(product).includes(size)) return;
-  const item = items.find(entry => entry.id === activeProduct && entry.size === size);
+export function addBagItems(entries, trigger) {
+  if (!Array.isArray(entries) || !entries.length || entries.some(entry => {
+    const product = products.get(entry?.id);
+    return !product || !sizesFor(product).includes(entry.size);
+  })) return false;
 
-  if (item) {
-    item.quantity = Math.min(item.quantity + 1, 99);
-  } else {
-    items.push({ id: activeProduct, size, quantity: 1 });
+  items = loadBag(items);
+  for (const { id, size } of entries) {
+    const item = items.find(entry => entry.id === id && entry.size === size);
+    if (item) item.quantity = Math.min(item.quantity + 1, 99);
+    else items.push({ id, size, quantity: 1 });
   }
   saveBag();
-  showDialog(bag);
-});
+  showDialog(bag, trigger);
+  return true;
+}

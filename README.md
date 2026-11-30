@@ -4,6 +4,10 @@ Statische Shop-Vorschau für GitHub Pages mit 49 Produktvarianten. ALOUÉ-Preise
 
 GitHub Pages baut die Kategorieseiten mit Jekyll. Der Vorschaukatalog und die Kategorien stehen in `shop-data.json`. Die Sammlungsvorlage `_shop-collection.html` wird von den Seiten `collection-*.html` unter `/collections/<handle>/` eingebunden. Für die lokale Vorschau `jekyll serve --baseurl /ALOUE` verwenden.
 
+Einzelprodukte öffnen eine eigene Seite unter `/products/?artikel=<id>`. Die Komplettlooks stehen in `shop-data.json` unter `looks` und verwenden die IDs vorhandener Katalogartikel. Jeder Look bietet eine eigene Größenauswahl pro Stück und fügt die Auswahl zusammen in die Tasche. Der Setpreis ergibt sich aus den Artikelpreisen, sobald alle hinterlegt sind.
+
+Die acht `look-*.jpg` wurden mit ImageGen aus den ALOUÉ-Studiovorlagen und den Kleidungsreferenzen der passenden Miio-Sets erstellt. Für jedes Bild galt die Vorgabe, Identität, Studiolicht und Ganzkörperansicht der beiden ALOUÉ-Models beizubehalten und die belegten Kleidungsstücke, Farben und Schnitte aus der dazugehörigen Referenz zu übernehmen. Miio benennt bei den Sets keine Hosenbeinlänge. Im ALOUÉ-Katalog ist die jeweils passende Travelhose L32 zugeordnet. [Miio-Kollektion](https://amadomiio.com/collections/c)
+
 ## Übernahme in ein Shopify-Theme
 
 - Header, Kampagne, Kollektion, Kampagnenfilme, Editorial und Menswear sind eigenständige HTML-Bereiche und können als Liquid-Sections in ein Theme übernommen werden.
@@ -22,5 +26,5 @@ GitHub Pages baut die Kategorieseiten mit Jekyll. Der Vorschaukatalog und die Ka
 
 - Kampagne: `campaign-aloue.jpg` ist eine ImageGen-Bearbeitung des vorhandenen Kampagnenmotivs. Die beiden bisherigen Models tragen Jacken, Baumwollshirts und Travelhosen nach Referenzen aus dem ALOUÉ-Katalog.
 - Outfit-Studio: Die ImageGen-Studioaufnahmen `style-plate-*.jpg` zeigen beide Models in verschiedenen Schnitten mit offenen Jacken und Westen. Die Vorschau passt Farben am Model anhand des ausgewählten Katalogartikels an und behält Licht, Schatten und Stofffalten der Aufnahme bei. Die beige Jacke in Wolloptik verwendet eine eigene Aufnahme mit bereits beigem Stoff. Produktdetails verlinken auf die originalen Katalogfotos.
-- Katalog: Die Produktfotos `produkt-*.jpg` stammen aus den zugeordneten Lieferantengalerien. In `shop-data.json` stehen bei Wendewesten und Wendejacken weitere Ansichten.
+- Katalog: Die Produktfotos `produkt-*.jpg` stammen aus den zugeordneten Lieferantengalerien. Die Galerien zeigen Freisteller und Detailaufnahmen. Die Styling-Vorschau auf den neuen Detailseiten nutzt die zwei ALOUÉ-Models. Die früheren Lieferantenmodel-Aufnahmen sind vom veröffentlichten Jekyll-Build ausgeschlossen.
 - `wordmark.png` ist die freigestellte Wortmarke aus dem von ALOUÉ bereitgestellten Originallogo.

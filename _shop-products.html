@@ -6,7 +6,7 @@
             <span class="product-plus glass"><svg><use href="#plus-icon"/></svg></span>
           </div>
           <div class="product-info">
-            <h3><button class="product-select" type="button" data-product="{{ product.id | escape }}" aria-label="{{ product.name | escape }} in {{ product.tone | escape }} ansehen">{{ product.name | escape }}</button></h3>
+            <h3><a class="product-select" href="{{ '/products/' | relative_url }}?artikel={{ product.id | url_encode }}" aria-label="{{ product.name | escape }} in {{ product.tone | escape }} ansehen">{{ product.name | escape }}</a></h3>
             {% if product.price %}
             {% assign cents = product.price | modulo: 100 | prepend: '0' | slice: -2, 2 %}
             <span>{{ product.price | divided_by: 100 }},{{ cents }} €</span>

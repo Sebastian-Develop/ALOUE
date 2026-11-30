@@ -308,8 +308,8 @@
 .outfit-selected + .outfit-selected { padding-left: .65rem; border-left: 1px solid var(--line); }
 .outfit-selected-slot { display: block; margin-bottom: .24rem; color: var(--muted); font-size: .71rem; }
 .outfit-selected-variant { display: flex; align-items: center; min-width: 0; gap: .25rem; }
-button.outfit-selected-item { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; }
-button.outfit-selected-item:hover { text-decoration: underline; text-underline-offset: .16rem; }
+a.outfit-selected-item { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; }
+a.outfit-selected-item:hover { text-decoration: underline; text-underline-offset: .16rem; }
 .outfit-selected-item { display: block; font-size: .79rem; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
 .outfit-selected-item small { display: block; margin-top: .18rem; color: var(--muted); font-size: .72rem; font-weight: 400; }
 .outfit-remove { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }

@@ -1,0 +1,75 @@
+---
+layout: null
+permalink: /products/
+---
+{% assign shop = site.pages | where: 'shop_data', true | first %}
+{% assign shop_title = 'Produktdetails | ALOUÉ' %}
+{% assign shop_description = 'Entdecke die Details zur Menswear-Kollektion von ALOUÉ.' %}
+{% assign shop_product_layout = true %}
+{% include_relative _shop-head.html %}
+{% include_relative _shop-header.html %}
+  <main id="hauptinhalt" class="product-page container" tabindex="-1" data-product-page>
+    <nav class="product-page-breadcrumb" aria-label="Brotkrümelnavigation">
+      <a href="{{ '/' | relative_url }}">Startseite</a><span aria-hidden="true">/</span>
+      <a href="{{ '/collections/menswear/' | relative_url }}">Menswear</a>
+      <span aria-hidden="true" data-product-category-separator hidden>/</span>
+      <a data-product-category hidden></a>
+    </nav>
+
+    <div class="product-page-layout" data-product-layout hidden>
+      <header class="product-page-heading">
+        <h1 data-product-title></h1>
+        <p class="product-page-price" data-product-price></p>
+      </header>
+
+      <section class="product-page-media" aria-label="Produktbilder" data-product-media>
+        <div class="product-page-frame">
+          <img data-product-image width="600" height="900" alt="" fetchpriority="high">
+          <div class="product-page-gallery-actions" data-gallery-actions hidden>
+            <button class="icon-button" type="button" data-gallery-step="-1" aria-label="Vorheriges Produktbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+            <button class="icon-button" type="button" data-gallery-step="1" aria-label="Nächstes Produktbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <span class="visually-hidden" data-gallery-status role="status"></span>
+        <ul class="product-page-thumbnails" data-gallery-thumbnails aria-label="Weitere Produktansichten" role="list" hidden></ul>
+        <a class="product-page-styling-link" href="#produkt-styling" data-product-styling-link hidden>Am Model ansehen <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <div class="product-page-information">
+        <div class="product-page-colors">
+          <p class="product-page-field-label">Farbe <span data-product-tone></span></p>
+          <ul class="product-page-color-options" data-product-colors aria-label="Weitere Farben" role="list" hidden></ul>
+        </div>
+        <form class="product-page-form" data-product-form>
+          <fieldset class="product-page-sizing">
+            <legend>Größe wählen</legend>
+            <div class="product-page-size-options" data-product-sizes></div>
+          </fieldset>
+          <p class="product-page-form-message" data-product-size-message role="status" hidden></p>
+          <button class="action dark product-page-add" type="submit">In die Tasche legen</button>
+        </form>
+        <p class="product-page-description" data-product-description></p>
+        <dl class="product-page-facts">
+          <div data-product-material-row><dt>Material</dt><dd data-product-material></dd></div>
+          <div data-product-fit-row><dt>Passform</dt><dd data-product-fit></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <section class="product-page-missing" data-product-missing hidden>
+      <h1>Produkt nicht gefunden</h1>
+      <a class="action outline" href="{{ '/collections/menswear/' | relative_url }}">Zum Sortiment</a>
+    </section>
+    <noscript>
+      <section class="product-page-missing">
+        <h1>Produktdetails öffnen</h1>
+        <p>Die Produktansicht braucht JavaScript.</p>
+        <a class="action outline" href="{{ '/collections/menswear/' | relative_url }}">Zum Sortiment</a>
+      </section>
+    </noscript>
+
+    {% include_relative _shop-product-styling.html %}
+  </main>
+  <script id="shop-product-categories" type="application/json">{{ shop.collections | jsonify | replace: '<', '\u003c' }}</script>
+  <script type="module" src="{{ '/product-page.js' | relative_url }}?v=product-pages"></script>
+{% include_relative _shop-end.html %}

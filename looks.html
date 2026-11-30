@@ -1,0 +1,56 @@
+---
+layout: null
+permalink: /looks/
+collection_handle: looks
+---
+{% assign shop = site.pages | where: 'shop_data', true | first %}
+{% assign displayed_looks = shop.looks %}
+{% assign shop_title = 'Komplettlooks | ALOUÉ' %}
+{% assign shop_description = 'Entdecke abgestimmte Kombinationen aus der ALOUÉ-Kollektion. Wähle die Größe für jedes Stück einzeln.' %}
+{% assign shop_looks_layout = true %}
+{% include_relative _shop-head.html %}
+{% include_relative _shop-header.html %}
+  <main id="hauptinhalt" class="looks-page container" tabindex="-1">
+    <section data-look-index aria-labelledby="looks-title">
+      <header class="looks-heading">
+        <h1 id="looks-title">Komplettlooks.</h1>
+        <p>{{ shop_description }}</p>
+      </header>
+{% include_relative _shop-look-cards.html %}
+    </section>
+
+    <section data-look-missing hidden>
+      <h1>Look nicht gefunden.</h1>
+      <a class="action dark" href="{{ '/looks/' | relative_url }}">Zu den Komplettlooks</a>
+    </section>
+
+    <article data-look-detail hidden>
+      <nav class="look-breadcrumb" aria-label="Brotkrumennavigation"><a href="{{ '/' | relative_url }}">Startseite</a><span aria-hidden="true">/</span><a href="{{ '/looks/' | relative_url }}">Komplettlooks</a></nav>
+      <div class="look-layout">
+        <header class="look-intro">
+          <h1 data-look-name></h1>
+          <p data-look-description></p>
+        </header>
+        <figure class="look-detail-figure">
+          <div class="look-views" role="group" aria-label="Ansicht des Komplettlooks">
+            <button type="button" data-look-view="products" aria-pressed="true">Set-Teile</button>
+            <button type="button" data-look-view="models" aria-pressed="false">Am Model</button>
+          </div>
+          <div class="look-still" data-look-still></div>
+          <img class="look-model-photo" data-look-model-photo width="1500" height="1000" alt="" decoding="async" hidden>
+          <figcaption class="look-model-note" data-look-model-note hidden></figcaption>
+        </figure>
+        <div class="look-copy">
+          <form data-look-form>
+            <div class="look-choices" data-look-choices></div>
+            <p class="look-price" data-look-price></p>
+            <button type="submit" class="action dark look-add">Set in die Tasche legen</button>
+            <p class="look-feedback" data-look-feedback role="status" hidden></p>
+          </form>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script id="shop-looks" type="application/json">{{ shop.looks | jsonify | replace: '<', '\u003c' }}</script>
+  <script type="module" src="{{ '/looks.js' | relative_url }}?v=look-sets"></script>
+{% include_relative _shop-end.html %}
